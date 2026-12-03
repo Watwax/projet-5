@@ -1,0 +1,30 @@
+<div class="toolbar">
+  <a routerLink="/posts/new" class="btn btn-primary">Créer un article</a>
+  <button type="button" class="sort" (click)="toggleSort()">
+    Trier par : {{ sort() === 'desc' ? 'plus récent ↓' : 'plus ancien ↑' }}
+  </button>
+</div>
+
+@if (errorMessage(); as message) {
+  <p class="form-error" role="alert">{{ message }}</p>
+} @else if (loading()) {
+  <p>Chargement…</p>
+} @else {
+  <ul class="posts">
+    @for (post of posts(); track post.id) {
+      <li>
+        <a [routerLink]="['/posts', post.id]" class="post">
+          <h2>{{ post.title }}</h2>
+          <p class="meta">
+            <span>{{ post.createdAt | date: 'dd/MM/yyyy' }}</span>
+            <span>{{ post.authorUsername }}</span>
+            <span>{{ post.topicName }}</span>
+          </p>
+          <p class="content">{{ post.content }}</p>
+        </a>
+      </li>
+    } @empty {
+      <li class="empty">Aucun article pour l’instant. Abonnez-vous à des thèmes pour remplir votre fil.</li>
+    }
+  </ul>
+}
