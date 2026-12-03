@@ -13,17 +13,17 @@ Les choix techniques sont justifiés dans [`docsForContext/JustificationsDesChoi
 
 - JDK 21 (Maven est fourni par le wrapper `./mvnw`, version 3.9) ;
 - Node.js 24.15 ou plus récent (ou 22.22.3 et plus), avec npm ;
-- MySQL 8 installé en local, port 3306.
+- Docker avec Docker Compose v2 (`docker compose`) : la base MySQL tourne dans un conteneur, rien à installer d'autre.
 
 ## Installation
 
 ### 1. Base de données
 
-Créez une base vide `mdd` :
+Rien à créer à la main : la base MySQL 8.4 est décrite dans [`back/compose.yaml`](./back/compose.yaml). Au lancement de l'API (`./mvnw spring-boot:run`), le module Spring Boot Docker Compose démarre le conteneur, attend qu'il soit prêt, y connecte l'API, puis l'arrête quand l'API s'arrête. Le premier lancement télécharge l'image (quelques minutes).
 
-```sql
-CREATE DATABASE mdd CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+- La base `mdd` et son utilisateur sont créés à partir de `DB_USERNAME` / `DB_PASSWORD` du fichier `back/.env` (étape 2).
+- Elle écoute sur le port **3307** de la machine, pour ne pas entrer en conflit avec un MySQL déjà installé sur 3306.
+- Pour la démarrer seule (par exemple pour l'ouvrir avec un client SQL) : `cd back && docker compose up -d` ; pour tout supprimer, données comprises : `docker compose down -v`.
 
 Les tables sont créées par Hibernate au démarrage de l'API, à partir des entités. Les thèmes sont insérés par [`back/src/main/resources/data.sql`](./back/src/main/resources/data.sql).
 
@@ -41,8 +41,8 @@ openssl rand -base64 32   # à coller dans JWT_SECRET
 
 | Variable | Description |
 | --- | --- |
-| `DB_URL` | URL JDBC de MySQL (par défaut `jdbc:mysql://localhost:3306/mdd`) |
-| `DB_USERNAME` / `DB_PASSWORD` | Identifiants MySQL |
+| `DB_USERNAME` / `DB_PASSWORD` | Utilisateur MySQL créé dans le conteneur (pas `root`) et son mot de passe |
+| `DB_URL` | URL JDBC, utilisée seulement si le support Docker Compose est désactivé (par défaut `jdbc:mysql://localhost:3307/mdd`) |
 | `JWT_SECRET` | Clé de signature des tokens, en Base64 (32 octets minimum) |
 | `JWT_EXPIRATION_MS` | Durée de validité d'un token (par défaut 7 jours) |
 
@@ -75,7 +75,7 @@ Documentation interactive de l'API (Swagger UI) : <http://localhost:9000/api/swa
 | Front, unitaires (Jest) | `cd front && npm test` ou `npm run test:coverage` | `front/coverage/jest/index.html` |
 | Front, E2E (Cypress) | `cd front && npm run e2e` (API et front démarrés) | console |
 
-Les tests du back utilisent une base H2 en mémoire : ils ne nécessitent ni MySQL ni fichier `.env`.
+Les tests du back utilisent une base H2 en mémoire : ils ne nécessitent ni Docker, ni MySQL, ni fichier `.env` (Spring Boot ne démarre pas Docker Compose pendant les tests).
 
 ## Organisation du code
 

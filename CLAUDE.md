@@ -29,9 +29,9 @@ Status: environment set up (dependencies, configuration, model layer, Swagger, t
 ./mvnw test -Dtest=MddApiApplicationTests#contextLoads   # single test method
 ```
 
-Running the API needs a local MySQL 8 (installed on the machine, no Docker — decided) with an empty database `mdd` at `localhost:3306`, and a `back/.env` file (git-ignored; template `back/.env.example`) providing `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION_MS`. It is loaded by `spring.config.import=optional:file:.env[.properties]`, relative to the working directory, so start the API from `back/`.
+Running the API needs **Docker** (decided: MySQL 8.4 in a container, `back/compose.yaml`, published on host port **3307** to avoid clashing with a local MySQL on 3306). The `spring-boot-docker-compose` module (runtime, optional) starts the container on `spring-boot:run`, waits for its healthcheck, provides the JDBC connection details (so `DB_URL` is only a fallback), and stops it when the API stops; `docker compose up -d` / `down -v` from `back/` manage it by hand. Docker Compose reads `back/.env` too: `DB_USERNAME` (must not be `root`) and `DB_PASSWORD` create the MySQL user. A `back/.env` file is required (git-ignored; template `back/.env.example`) providing `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION_MS`. It is loaded by `spring.config.import=optional:file:.env[.properties]`, relative to the working directory, so start the API from `back/`.
 
-Tests do **not** need MySQL nor `.env`: `src/test/resources/application.properties` replaces the main config with H2 in MySQL mode and a test JWT key.
+Tests do **not** need Docker, MySQL nor `.env` (Docker Compose support is skipped in tests): `src/test/resources/application.properties` replaces the main config with H2 in MySQL mode and a test JWT key.
 
 Swagger UI: `http://localhost:9000/api/swagger` (OpenAPI JSON: `/api/openapi`).
 
