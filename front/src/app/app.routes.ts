@@ -20,10 +20,38 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/login/login.component').then((m) => m.LoginComponent),
   },
+  // Logged-in pages share the header of MainLayoutComponent.
   {
-    path: 'topics',
+    path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./topic/topic.component').then((m) => m.TopicComponent),
+    loadComponent: () =>
+      import('./shared/components/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
+    children: [
+      {
+        path: 'feed',
+        loadComponent: () => import('./features/feed/pages/feed/feed.component').then((m) => m.FeedComponent),
+      },
+      {
+        path: 'topics',
+        loadComponent: () =>
+          import('./features/topics/pages/topic-list/topic-list.component').then((m) => m.TopicListComponent),
+      },
+      {
+        path: 'posts/new',
+        loadComponent: () =>
+          import('./features/posts/pages/post-create/post-create.component').then((m) => m.PostCreateComponent),
+      },
+      {
+        path: 'posts/:id',
+        loadComponent: () =>
+          import('./features/posts/pages/post-detail/post-detail.component').then((m) => m.PostDetailComponent),
+      },
+      {
+        path: 'me',
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

@@ -18,8 +18,8 @@ describe('auth guards', () => {
   const run = (guard: typeof authGuard) => TestBed.runInInjectionContext(() => guard(route, state));
   const url = (result: unknown) => TestBed.inject(Router).serializeUrl(result as UrlTree);
 
-  it('LOGGED_IN_HOME is /topics', () => {
-    expect(LOGGED_IN_HOME).toBe('/topics');
+  it('LOGGED_IN_HOME is /feed', () => {
+    expect(LOGGED_IN_HOME).toBe('/feed');
   });
 
   describe('authGuard', () => {

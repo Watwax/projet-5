@@ -1,0 +1,12 @@
+<header class="header">
+  <a routerLink="/feed" class="logo-link"><img src="assets/logo.svg" alt="MDD" class="logo" /></a>
+  <nav class="nav" aria-label="Navigation principale">
+    <button type="button" class="logout" (click)="logout()">Se déconnecter</button>
+    <a routerLink="/feed" routerLinkActive="active">Articles</a>
+    <a routerLink="/topics" routerLinkActive="active">Thèmes</a>
+    <a routerLink="/me" routerLinkActive="active">Profil</a>
+  </nav>
+</header>
+<main class="content">
+  <router-outlet />
+</main>

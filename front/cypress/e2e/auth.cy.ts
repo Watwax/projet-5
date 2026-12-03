@@ -33,20 +33,20 @@ describe('Authentication', () => {
     cy.get('#password').type(user.password, { log: false });
     cy.contains('button', "S'inscrire").click();
 
-    cy.location('pathname').should('eq', '/topics');
+    cy.location('pathname').should('eq', '/feed');
     cy.window().its('localStorage').invoke('getItem', 'mdd_token').should('be.a', 'string');
     logout();
 
     login(user.email, user.password);
-    cy.location('pathname').should('eq', '/topics');
+    cy.location('pathname').should('eq', '/feed');
     logout();
 
     login(user.username, user.password);
-    cy.location('pathname').should('eq', '/topics');
+    cy.location('pathname').should('eq', '/feed');
 
     // The session survives a reload (token read back from localStorage).
     cy.reload();
-    cy.location('pathname').should('eq', '/topics');
+    cy.location('pathname').should('eq', '/feed');
     logout();
   });
 

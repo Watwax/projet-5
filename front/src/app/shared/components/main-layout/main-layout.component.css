@@ -1,0 +1,45 @@
+/* Minimal layout: the mockup styling comes in the next step. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+  display: block;
+  height: 2.5rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.nav a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav a.active {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.logout {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-error);
+  font: inherit;
+  cursor: pointer;
+}
+
+.content {
+  padding: var(--space-md);
+}
