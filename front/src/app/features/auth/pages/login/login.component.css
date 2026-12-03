@@ -1,0 +1,16 @@
+.auth-form {
+  width: 100%;
+  max-width: var(--form-width);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-sm);
+}
+
+@media (max-width: 767px) {
+  .auth-form {
+    max-width: none;
+  }
+}

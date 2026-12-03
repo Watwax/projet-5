@@ -9,7 +9,7 @@ MDD — an OpenClassrooms full-stack project: a developer social network where u
 - `back/` — Spring Boot 4.2 REST API (Java 21, Maven wrapper 3.9, Spring Data JPA / Hibernate 7, Spring Security, MySQL 8), package `com.openclassrooms.mddapi`
 - `front/` — Angular 22 client (standalone, zoneless, TypeScript 6), unit tests with Jest, E2E with Cypress
 
-Status: the environment is set up (dependencies, configuration, full model layer, security skeleton, Swagger, test tooling). Features are not implemented yet: only the legacy `GET /topic` exists (now answers 401, see Backend notes).
+Status: environment set up (dependencies, configuration, model layer, Swagger, test tooling). Done: **registration + login** end to end (step 3: `POST /api/auth/register`, `POST /api/auth/login`, JWT filter, Angular auth service/interceptor/guards, home/register/login pages styled from the mockup screenshot, desktop + mobile). The logged-in landing page is temporarily the `/topics` placeholder (`LOGGED_IN_HOME` in `core/guards/auth.guard.ts`) until the feed exists. Only the legacy `GET /topic` remains among the other routes.
 
 ## Working mode: step-by-step
 
@@ -62,7 +62,8 @@ No linter is configured.
 - Service implementations must be annotated `@Service` to be injected (note: `PostService` currently lacks it).
 - The legacy `TopicController` (`GET /topic`) still returns entities; it must become `GET /api/topics` with DTOs when the topics feature is built.
 - Model (done, Lombok `@Getter/@Setter/@NoArgsConstructor`): `User` (`users`: email/username unique, BCrypt password, `@ManyToMany subscriptions` via join table `subscriptions`), `Topic` (`topics`: unique name, description), `Post` (`posts`: title, TEXT content, `created_at` via `@CreationTimestamp`, LAZY `topic` + `author`), `Comment` (`comments`: TEXT content, `created_at`, LAZY `post` + `author`). PK columns are `<entity>_id`.
-- `config/SecurityConfiguration`: stateless, CSRF/basic/form login disabled, `/api/auth/**` and Swagger paths public, everything else authenticated, 401 answered as ProblemDetail JSON, `BCryptPasswordEncoder` bean. **No JWT filter yet** (added by the authentication feature), so every protected route answers 401. Until a `UserDetailsService` is declared, Boot logs a "generated security password" warning: harmless.
+- `config/SecurityConfiguration`: stateless, CSRF/basic/form login disabled, `/api/auth/**`, Swagger paths and `/error` public, everything else authenticated, 401 answered as ProblemDetail JSON (serialized with the `JsonMapper` bean), `BCryptPasswordEncoder` bean. `security/JwtAuthenticationFilter` (built in the config, deliberately **not** a `@Component` to avoid double registration) puts the user id (`Long`) as principal: read it with `@AuthenticationPrincipal Long userId`. Since there is no `UserDetailsService`, Boot logs a "generated security password" warning: harmless.
+- Errors: `exception/GlobalExceptionHandler` (extends `ResponseEntityExceptionHandler`) answers ProblemDetail with default titles, a French `detail`, `instance` = request path, and an `errors` map for 400 validation errors. Business exceptions so far: `BadRequestException` (400), `InvalidCredentialsException` (401), `ConflictException` (409).
 - `config/OpenApiConfiguration`: API info + Bearer JWT scheme for Swagger UI.
 - Spring Boot 4 specifics: starters are `spring-boot-starter-webmvc` and per-module test starters (`spring-boot-starter-webmvc-test`, `-data-jpa-test`, `-security-test`); test annotations moved, e.g. `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest` / `AutoConfigureMockMvc` and `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest`; Jackson 3 (`tools.jackson.*`) is the default JSON library.
 
@@ -72,7 +73,7 @@ No linter is configured.
 
 ### Frontend
 
-Standalone and zoneless (no zone.js): `main.ts` → `bootstrapApplication(AppComponent, appConfig)`; `app.config.ts` provides the router (`withComponentInputBinding`) and `provideHttpClient(withInterceptors([]))` — register functional interceptors there. Routes live in `app.routes.ts` (only a placeholder lazy `topics` route for now). `proxy.conf.json` forwards `/api` to `http://localhost:9000`. Jest uses `jest-preset-angular` with `setupZonelessTestEnv()` (`setup-jest.ts`); Cypress specs live in `cypress/e2e/`. `src/styles.css` only has a reset: design tokens must come from the Figma mockups.
+Standalone and zoneless (no zone.js): `main.ts` → `bootstrapApplication(AppComponent, appConfig)`; `app.config.ts` provides the router (`withComponentInputBinding`) and `provideHttpClient(withInterceptors([]))` — register functional interceptors there. Routes live in `app.routes.ts` (only a placeholder lazy `topics` route for now). `proxy.conf.json` forwards `/api` to `http://localhost:9000`. Jest uses `jest-preset-angular` with `setupZonelessTestEnv()` (`setup-jest.ts`); Cypress specs live in `cypress/e2e/`. `src/styles.css` holds the design tokens taken from the mockups (`--color-brand` #7451EB logo, `--color-primary` #7763C5 buttons, borders, radius, spacing, `--form-width`) plus shared `.btn` / `.btn-primary` / `.form-field` / `.field-error` classes; mobile layout below **768px**. `features/auth/components/auth-layout` is the shared frame of login/register (logo header on desktop, back arrow + big logo on mobile). `src/assets/logo.svg` is a **provisional** redraw: replace it with the Figma export.
 
 ## Target conventions (decided)
 
@@ -96,7 +97,8 @@ New code follows these; existing code is migrated when touched:
 
 **Business rules**:
 - Register with email + username + password; log in with **email or username** + password; login must **persist across browser sessions** (token in `localStorage`, long-enough expiry). Logout is client-side.
-- Password: ≥ 8 chars with at least one digit, one lowercase, one uppercase and one special character — validated on **both** front and back (`^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z\d]).{8,}$`).
+- Password: ≥ 8 chars with at least one digit, one lowercase, one uppercase and one special character, **at most 64 chars** (BCrypt rejects > 72 bytes; the service also checks the byte length) — validated on **both** front and back (`^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z\d]).{8,}$`; back `dto/request/PasswordRules`, front `core/validators/password.validator.ts`).
+- Username: 3–50 chars, **no space nor `@`** (otherwise a username could equal another account's email and break the email-or-username login); email ≤ 255 chars. Same rules front and back.
 - Author and date of posts and comments are set by the server (current user + `@CreationTimestamp`), never sent by the client.
 - Profile: view email, username and subscriptions; edit email, username and password; unsubscribe **from the profile page**. Subscribe **from the topics page**, where the button then becomes disabled and reads « Déjà abonné ».
 - Since email and username are editable, the JWT subject is the **user id**.

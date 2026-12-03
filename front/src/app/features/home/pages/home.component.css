@@ -1,0 +1,35 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-md);
+  gap: var(--space-xl);
+}
+
+.logo {
+  width: min(22rem, 80vw);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-xl);
+}
+
+/* Mobile: smaller logo, buttons stacked. */
+@media (max-width: 767px) {
+  .home {
+    justify-content: flex-start;
+    padding-top: var(--space-xl);
+  }
+
+  .logo {
+    width: 9rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+}

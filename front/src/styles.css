@@ -1,10 +1,33 @@
 /*
  * Global styles for MDD.
  * Design tokens (colours, fonts, spacing, breakpoints) are declared as CSS custom
- * properties on :root and must be taken from the Figma mockups (desktop + mobile).
+ * properties on :root and taken from the mockups (desktop + mobile).
+ * Breakpoint: mobile layout below 768px (media queries cannot use custom properties).
  */
 :root {
-  /* Design tokens: to be filled from the Figma mockups. */
+  --color-brand: #7451eb; /* logo */
+  --color-primary: #7763c5; /* filled buttons */
+  --color-primary-hover: #6652b4;
+  --color-text: #000;
+  --color-text-muted: #404040;
+  --color-border: #a0a0a0;
+  --color-border-strong: #404040;
+  --color-background: #fff;
+  --color-error: #c62828;
+
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 1rem;
+  --font-size-title: 1.375rem;
+
+  --radius: 6px;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  --form-width: 18.75rem;
 }
 
 *,
@@ -15,4 +38,79 @@
 
 body {
   margin: 0;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.form-field input:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Forms */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.form-field label {
+  font-size: var(--font-size-sm);
+}
+
+.form-field input {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+.form-error {
+  margin-bottom: var(--space-md);
+  text-align: center;
 }

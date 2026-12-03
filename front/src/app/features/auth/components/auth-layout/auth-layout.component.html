@@ -1,0 +1,10 @@
+<header class="header">
+  <a routerLink="/" aria-label="Accueil MDD"><img src="assets/logo.svg" alt="MDD" class="header-logo" /></a>
+</header>
+
+<main class="page">
+  <a routerLink="/" class="back-link" aria-label="Retour à l'accueil">&larr;</a>
+  <img src="assets/logo.svg" alt="" class="mobile-logo" />
+  <h1 class="title">{{ title() }}</h1>
+  <ng-content />
+</main>

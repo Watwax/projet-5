@@ -1,0 +1,21 @@
+<app-auth-layout title="Se connecter">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="auth-form">
+    <div class="form-field">
+      <label for="identifier">E-mail ou nom d'utilisateur</label>
+      <input id="identifier" type="text" formControlName="identifier" autocomplete="username" />
+    </div>
+
+    <div class="form-field">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    </div>
+
+    @if (errorMessage(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">Se connecter</button>
+    </div>
+  </form>
+</app-auth-layout>
