@@ -1,0 +1,65 @@
+h1 {
+  font-size: var(--font-size-title);
+  text-align: center;
+}
+
+.profile-form {
+  max-width: var(--form-width);
+  margin: 0 auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.form-success {
+  margin: 0 0 var(--space-md);
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.subscriptions {
+  margin-top: var(--space-xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.subscriptions h2 {
+  font-size: var(--font-size-md);
+}
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.topic h3 {
+  align-self: stretch;
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.topic p {
+  flex: 1;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .profile-form {
+    max-width: none;
+  }
+}
