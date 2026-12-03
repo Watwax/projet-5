@@ -19,6 +19,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Turns every error of the API into a {@link ProblemDetail} (RFC 9457).
@@ -26,7 +27,11 @@ import jakarta.servlet.http.HttpServletRequest;
  * Spring MVC errors (malformed JSON, unsupported method…) are already handled by
  * {@link ResponseEntityExceptionHandler}; this class adds the business exceptions and the
  * per-field details of validation errors.
+ * <p>
+ * Every client error is logged at WARN level (method, path, status, detail) and every
+ * unexpected error at ERROR level with its stack trace; the client never sees the stack trace.
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -50,7 +55,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Données invalides");
 		problem.setProperty("errors", errors);
 		if (request instanceof ServletWebRequest servletRequest) {
-			problem.setInstance(URI.create(servletRequest.getRequest().getRequestURI()));
+			HttpServletRequest httpRequest = servletRequest.getRequest();
+			problem.setInstance(URI.create(httpRequest.getRequestURI()));
+			log.warn("{} {} -> 400 {}", httpRequest.getMethod(), httpRequest.getRequestURI(), errors);
 		}
 		return ResponseEntity.badRequest().body(problem);
 	}
@@ -93,6 +100,47 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	/**
+	 * Unknown topic, post…
+	 *
+	 * @param ex      the exception
+	 * @param request the current request, whose path becomes the {@code instance}
+	 * @return a 404 problem
+	 */
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ProblemDetail handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+	}
+
+	/**
+	 * Valid token whose user no longer exists: 401, so that the client logs out.
+	 *
+	 * @param ex      the exception
+	 * @param request the current request, whose path becomes the {@code instance}
+	 * @return a 401 problem
+	 */
+	@ExceptionHandler(UnknownUserException.class)
+	public ProblemDetail handleUnknownUser(UnknownUserException ex, HttpServletRequest request) {
+		return problem(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
+	}
+
+	/**
+	 * Any other error: a bug or an unavailable dependency (database…). The stack trace is
+	 * logged, the client only gets a generic message.
+	 *
+	 * @param ex      the exception
+	 * @param request the current request, whose path becomes the {@code instance}
+	 * @return a 500 problem
+	 */
+	@ExceptionHandler(Exception.class)
+	public ProblemDetail handleUnexpected(Exception ex, HttpServletRequest request) {
+		log.error("{} {} -> 500", request.getMethod(), request.getRequestURI(), ex);
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+				"Une erreur interne est survenue, veuillez réessayer plus tard");
+		problem.setInstance(URI.create(request.getRequestURI()));
+		return problem;
+	}
+
+	/**
 	 * Wrong login.
 	 *
 	 * @param ex      the exception
@@ -106,6 +154,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	/** The title defaults to the HTTP reason phrase ("Conflict", "Unauthorized"…). */
 	private static ProblemDetail problem(HttpStatus status, String detail, HttpServletRequest request) {
+		log.warn("{} {} -> {} {}", request.getMethod(), request.getRequestURI(), status.value(), detail);
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 		problem.setInstance(URI.create(request.getRequestURI()));
 		return problem;
