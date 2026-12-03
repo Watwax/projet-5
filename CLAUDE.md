@@ -9,7 +9,7 @@ MDD — an OpenClassrooms full-stack project: a developer social network where u
 - `back/` — Spring Boot 4.2 REST API (Java 21, Maven wrapper 3.9, Spring Data JPA / Hibernate 7, Spring Security, MySQL 8), package `com.openclassrooms.mddapi`
 - `front/` — Angular 22 client (standalone, zoneless, TypeScript 6), unit tests with Jest, E2E with Cypress
 
-Status: environment set up (dependencies, configuration, model layer, Swagger, test tooling). Done: **registration + login** end to end (step 3: `POST /api/auth/register`, `POST /api/auth/login`, JWT filter, Angular auth service/interceptor/guards, home/register/login pages styled from the mockup screenshot, desktop + mobile). The logged-in landing page is temporarily the `/topics` placeholder (`LOGGED_IN_HOME` in `core/guards/auth.guard.ts`) until the feed exists. Only the legacy `GET /topic` remains among the other routes.
+Status: environment set up (dependencies, configuration, model layer, Swagger, test tooling). Done: **registration + login** end to end (step 3: `POST /api/auth/register`, `POST /api/auth/login`, JWT filter, Angular auth service/interceptor/guards, home/register/login pages styled from the mockup screenshot, desktop + mobile). Done: **step 5** — every MVP feature end to end, with functional (minimal) styling only: topics + subscribe/unsubscribe, feed with sort, post creation, post detail + comments, profile view/edit, shared logged-in header (`shared/components/main-layout`, logout there). Logged-in landing page is `/feed` (`LOGGED_IN_HOME`). Next: styling of the new screens from the mockups.
 
 ## Working mode: step-by-step
 
@@ -59,11 +59,11 @@ No linter is configured.
 `controller` → `service` (interface `IXxxService` + implementation `XxxService`) → `repository` (Spring Data `JpaRepository`) → `model` (JPA entities).
 
 - Controllers depend on the service **interface**, injected via constructor (no field `@Autowired`).
-- Service implementations must be annotated `@Service` to be injected (note: `PostService` currently lacks it).
-- The legacy `TopicController` (`GET /topic`) still returns entities; it must become `GET /api/topics` with DTOs when the topics feature is built.
+- Service implementations must be annotated `@Service` to be injected. Services: `AuthService`, `TopicService` (topics + idempotent subscriptions), `PostService` (feed, create, detail), `CommentService`, `UserService` (profile). Controllers: `AuthController`, `TopicController`, `PostController`, `CommentController` (`/api/posts/{postId}/comments`), `UserController` (`/api/users/me`).
+- Repositories load relations with `@EntityGraph` (no N+1): `PostRepository.findByTopicIdIn(ids, Sort)` / `findWithTopicAndAuthorById`, `CommentRepository.findByPostIdOrderByCreatedAtAscIdAsc`, `UserRepository.findWithSubscriptionsById`.
 - Model (done, Lombok `@Getter/@Setter/@NoArgsConstructor`): `User` (`users`: email/username unique, BCrypt password, `@ManyToMany subscriptions` via join table `subscriptions`), `Topic` (`topics`: unique name, description), `Post` (`posts`: title, TEXT content, `created_at` via `@CreationTimestamp`, LAZY `topic` + `author`), `Comment` (`comments`: TEXT content, `created_at`, LAZY `post` + `author`). PK columns are `<entity>_id`.
 - `config/SecurityConfiguration`: stateless, CSRF/basic/form login disabled, `/api/auth/**`, Swagger paths and `/error` public, everything else authenticated, 401 answered as ProblemDetail JSON (serialized with the `JsonMapper` bean), `BCryptPasswordEncoder` bean. `security/JwtAuthenticationFilter` (built in the config, deliberately **not** a `@Component` to avoid double registration) puts the user id (`Long`) as principal: read it with `@AuthenticationPrincipal Long userId`. Since there is no `UserDetailsService`, Boot logs a "generated security password" warning: harmless.
-- Errors: `exception/GlobalExceptionHandler` (extends `ResponseEntityExceptionHandler`) answers ProblemDetail with default titles, a French `detail`, `instance` = request path, and an `errors` map for 400 validation errors. Business exceptions so far: `BadRequestException` (400), `InvalidCredentialsException` (401), `ConflictException` (409).
+- Errors: `exception/GlobalExceptionHandler` (extends `ResponseEntityExceptionHandler`) answers ProblemDetail with default titles, a French `detail`, `instance` = request path, and an `errors` map for 400 validation errors. Business exceptions: `BadRequestException` (400), `InvalidCredentialsException` (401), `UnknownUserException` (401: valid token whose user no longer exists, e.g. after a DB reset → the client logs out), `ResourceNotFoundException` (404), `ConflictException` (409); any other exception → generic 500 ProblemDetail. Every 4xx is logged at WARN (method, path, status, detail), every 500 at ERROR with stack trace; services log creations/subscriptions at INFO.
 - `config/OpenApiConfiguration`: API info + Bearer JWT scheme for Swagger UI.
 - Spring Boot 4 specifics: starters are `spring-boot-starter-webmvc` and per-module test starters (`spring-boot-starter-webmvc-test`, `-data-jpa-test`, `-security-test`); test annotations moved, e.g. `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest` / `AutoConfigureMockMvc` and `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest`; Jackson 3 (`tools.jackson.*`) is the default JSON library.
 
@@ -73,7 +73,7 @@ No linter is configured.
 
 ### Frontend
 
-Standalone and zoneless (no zone.js): `main.ts` → `bootstrapApplication(AppComponent, appConfig)`; `app.config.ts` provides the router (`withComponentInputBinding`) and `provideHttpClient(withInterceptors([]))` — register functional interceptors there. Routes live in `app.routes.ts` (only a placeholder lazy `topics` route for now). `proxy.conf.json` forwards `/api` to `http://localhost:9000`. Jest uses `jest-preset-angular` with `setupZonelessTestEnv()` (`setup-jest.ts`); Cypress specs live in `cypress/e2e/`. `src/styles.css` holds the design tokens taken from the mockups (`--color-brand` #7451EB logo, `--color-primary` #7763C5 buttons, borders, radius, spacing, `--form-width`) plus shared `.btn` / `.btn-primary` / `.form-field` / `.field-error` classes; mobile layout below **768px**. `features/auth/components/auth-layout` is the shared frame of login/register (logo header on desktop, back arrow + big logo on mobile). `src/assets/logo.svg` is a **provisional** redraw: replace it with the Figma export.
+Standalone and zoneless (no zone.js): `main.ts` → `bootstrapApplication(AppComponent, appConfig)`; `app.config.ts` provides the router (`withComponentInputBinding`) and `provideHttpClient(withInterceptors([]))` — register functional interceptors there. Routes live in `app.routes.ts`: guest pages (`/`, `/login`, `/register`, `guestGuard`) and, under a parent route with `authGuard` + `MainLayoutComponent`, `/feed`, `/topics`, `/posts/new`, `/posts/:id`, `/me` (all lazy). HTTP services in `core/services` (`auth`, `topic`, `post`, `user`), models mirroring the DTOs in `core/models`, API errors turned into user messages by `core/utils/api-error.ts`. `proxy.conf.json` forwards `/api` to `http://localhost:9000`. Jest uses `jest-preset-angular` with `setupZonelessTestEnv()` (`setup-jest.ts`); Cypress specs live in `cypress/e2e/`. `src/styles.css` holds the design tokens taken from the mockups (`--color-brand` #7451EB logo, `--color-primary` #7763C5 buttons, borders, radius, spacing, `--form-width`) plus shared `.btn` / `.btn-primary` / `.form-field` / `.field-error` classes; mobile layout below **768px**. `features/auth/components/auth-layout` is the shared frame of login/register (logo header on desktop, back arrow + big logo on mobile). `src/assets/logo.svg` is a **provisional** redraw: replace it with the Figma export.
 
 ## Target conventions (decided)
 
@@ -114,10 +114,10 @@ New code follows these; existing code is migrated when touched:
 | `PUT /api/users/me` | `{email, username, password?}` → profile |
 | `GET /api/topics` | → `[{id, name, description, subscribed}]` |
 | `POST` / `DELETE /api/topics/{id}/subscription` | → `204` |
-| `GET /api/posts?sort=desc\|asc` | → feed `[{id, title, content, createdAt, topicName, authorUsername}]` |
-| `POST /api/posts` | `{topicId, title, content}` → `201` post |
-| `GET /api/posts/{id}` | → post + `comments: [{id, content, createdAt, authorUsername}]` |
-| `POST /api/posts/{id}/comments` | `{content}` → `201` comment |
+| `GET /api/posts?sort=desc\|asc` | → feed `[{id, title, content, createdAt, topicName, authorUsername}]` (empty without subscriptions) |
+| `POST /api/posts` | `{topicId, title (≤255), content (≤10 000)}` → `201` post (any topic, not only subscribed ones) |
+| `GET /api/posts/{id}` | → post + `comments: [{id, content, createdAt, authorUsername}]` (oldest first) |
+| `POST /api/posts/{id}/comments` | `{content (≤2 000)}` → `201` comment |
 
 Errors: `400` validation, `401` unauthenticated, `404` unknown resource, `409` email/username already used.
 
