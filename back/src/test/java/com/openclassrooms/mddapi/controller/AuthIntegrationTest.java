@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
 import com.openclassrooms.mddapi.model.User;
+import com.openclassrooms.mddapi.repository.CommentRepository;
+import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import com.openclassrooms.mddapi.security.JwtService;
 
@@ -42,13 +44,22 @@ class AuthIntegrationTest {
 	private UserRepository userRepository;
 
 	@Autowired
+	private PostRepository postRepository;
+
+	@Autowired
+	private CommentRepository commentRepository;
+
+	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@Autowired
 	private JwtService jwtService;
 
 	@BeforeEach
-	void cleanUsers() {
+	void cleanDatabase() {
+		// Foreign keys: comments -> posts -> users (the H2 database is shared with the other integration tests)
+		commentRepository.deleteAll();
+		postRepository.deleteAll();
 		userRepository.deleteAll();
 	}
 
@@ -156,19 +167,19 @@ class AuthIntegrationTest {
 
 	@Test
 	void protectedRoute_withoutToken_returns401() throws Exception {
-		mockMvc.perform(get("/topic"))
+		mockMvc.perform(get("/api/topics"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.status").value(401))
 				.andExpect(jsonPath("$.title").value("Unauthorized"))
 				.andExpect(jsonPath("$.detail").value("Authentification requise"))
-				.andExpect(jsonPath("$.instance").value("/topic"));
+				.andExpect(jsonPath("$.instance").value("/api/topics"));
 	}
 
 	@Test
 	void protectedRoute_withRegisteredUserToken_returns200() throws Exception {
 		String token = token(register("erin@test.fr", "erin", PASSWORD).andExpect(status().isCreated()));
 
-		mockMvc.perform(get("/topic").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+		mockMvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray());
 	}
@@ -181,9 +192,9 @@ class AuthIntegrationTest {
 						"YW5vdGhlci10ZXN0LW9ubHktand0LXNlY3JldC1rZXktZm9yLW1kZC1hcGk=")))
 				.compact();
 
-		mockMvc.perform(get("/topic").header(HttpHeaders.AUTHORIZATION, "Bearer " + forged))
+		mockMvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, "Bearer " + forged))
 				.andExpect(status().isUnauthorized());
-		mockMvc.perform(get("/topic").header(HttpHeaders.AUTHORIZATION, "Bearer garbage"))
+		mockMvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, "Bearer garbage"))
 				.andExpect(status().isUnauthorized());
 	}
 
@@ -191,7 +202,7 @@ class AuthIntegrationTest {
 	void protectedRoute_withNonBearerHeader_returns401() throws Exception {
 		String token = token(register("frank@test.fr", "frank", PASSWORD).andExpect(status().isCreated()));
 
-		mockMvc.perform(get("/topic").header(HttpHeaders.AUTHORIZATION, token))
+		mockMvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, token))
 				.andExpect(status().isUnauthorized());
 	}
 }
