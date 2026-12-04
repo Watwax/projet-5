@@ -23,14 +23,15 @@
   padding: var(--space-lg) var(--space-md) var(--space-xl);
 }
 
-.back-link {
+.logo-link {
+  display: block;
+  border-radius: var(--radius);
+}
+
+.back {
   position: absolute;
-  top: var(--space-md);
-  left: var(--space-xl);
-  color: var(--color-text);
-  font-size: 1.75rem;
-  line-height: 1;
-  text-decoration: none;
+  top: var(--space-sm);
+  left: var(--space-lg);
 }
 
 .mobile-logo {
@@ -53,8 +54,8 @@
     padding-top: var(--space-xl);
   }
 
-  .back-link {
-    left: var(--space-md);
+  .back {
+    left: var(--space-sm);
   }
 
   .mobile-logo {
