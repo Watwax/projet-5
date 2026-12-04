@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
 import { PostDetail } from '../../../../core/models/post.model';
 import { PostService } from '../../../../core/services/post.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
+import { BackLinkComponent } from '../../../../shared/components/back-link/back-link.component';
 
 /** Same limit as the API (CreateCommentRequest). */
 export const COMMENT_MAX_LENGTH = 2000;
@@ -16,7 +16,7 @@ export const COMMENT_MAX_LENGTH = 2000;
   selector: 'app-post-detail',
   templateUrl: './post-detail.component.html',
   styleUrls: ['./post-detail.component.css'],
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, BackLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostDetailComponent implements OnInit {

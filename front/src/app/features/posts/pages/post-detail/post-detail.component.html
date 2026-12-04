@@ -1,28 +1,29 @@
-<a routerLink="/feed" class="back" aria-label="Retour au fil d’actualité">←</a>
-
 @if (loadError(); as message) {
+  <app-back-link link="/feed" label="Retour au fil d’actualité" />
   <p class="form-error" role="alert">{{ message }}</p>
 } @else if (post(); as post) {
-  <article>
-    <h1>{{ post.title }}</h1>
-    <p class="meta">
-      <span>{{ post.createdAt | date: 'dd/MM/yyyy' }}</span>
-      <span>{{ post.authorUsername }}</span>
-      <span>{{ post.topicName }}</span>
-    </p>
-    <p class="content">{{ post.content }}</p>
+  <article class="post">
+    <header class="post-header">
+      <app-back-link link="/feed" label="Retour au fil d’actualité" />
+      <h1 class="page-title">{{ post.title }}</h1>
+    </header>
+    <div class="post-body">
+      <p class="meta">
+        <time [attr.datetime]="post.createdAt">{{ post.createdAt | date: 'dd/MM/yyyy' }}</time>
+        <span><span class="visually-hidden">Auteur : </span>{{ post.authorUsername }}</span>
+        <span><span class="visually-hidden">Thème : </span>{{ post.topicName }}</span>
+      </p>
+      <p class="content">{{ post.content }}</p>
+    </div>
   </article>
 
-  <section class="comments">
-    <h2>Commentaires</h2>
-    <ul>
+  <section class="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Commentaires</h2>
+    <ul class="comment-list">
       @for (comment of post.comments; track comment.id) {
         <li class="comment">
-          <p class="meta">
-            <span>{{ comment.authorUsername }}</span>
-            <span>{{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
-          </p>
-          <p class="content">{{ comment.content }}</p>
+          <p class="comment-author">{{ comment.authorUsername }}</p>
+          <p class="comment-content">{{ comment.content }}</p>
         </li>
       } @empty {
         <li class="empty">Aucun commentaire pour l’instant.</li>
@@ -30,17 +31,28 @@
     </ul>
 
     <form [formGroup]="commentForm" (ngSubmit)="addComment()" novalidate class="comment-form">
-      <label for="comment" class="visually-hidden">Écrivez ici votre commentaire</label>
-      <textarea id="comment" rows="3" formControlName="content" placeholder="Écrivez ici votre commentaire"></textarea>
-      <button type="submit" class="btn btn-primary" [disabled]="commentForm.invalid || submitting()">Envoyer</button>
+      <label for="comment" class="visually-hidden">Votre commentaire</label>
+      <textarea
+        id="comment"
+        rows="3"
+        formControlName="content"
+        placeholder="Écrivez ici votre commentaire"
+        [attr.aria-describedby]="commentForm.controls.content.hasError('maxlength') ? 'comment-error' : null"
+      ></textarea>
+      <button type="submit" class="icon-btn send" [disabled]="commentForm.invalid || submitting()">
+        <span class="visually-hidden">Envoyer</span>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+      </button>
     </form>
     @if (commentForm.controls.content.hasError('maxlength')) {
-      <p class="field-error">{{ commentMax }} caractères maximum.</p>
+      <p id="comment-error" class="field-error comment-feedback">{{ commentMax }} caractères maximum.</p>
     }
     @if (commentError(); as message) {
-      <p class="form-error" role="alert">{{ message }}</p>
+      <p class="form-error comment-feedback" role="alert">{{ message }}</p>
     }
   </section>
 } @else {
-  <p>Chargement…</p>
+  <p class="status-message" role="status">Chargement…</p>
 }

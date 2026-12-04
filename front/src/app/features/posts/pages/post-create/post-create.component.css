@@ -1,18 +1,27 @@
-.back {
-  color: var(--color-text);
-  font-size: var(--font-size-title);
-  text-decoration: none;
+/* Desktop: back arrow on the left, title centred above the form. */
+.page-header {
+  position: relative;
+  margin-bottom: var(--space-lg);
+  text-align: center;
 }
 
-h1 {
-  font-size: var(--font-size-title);
+.page-header app-back-link {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
 }
 
-.post-form {
-  max-width: 40rem;
+.page-header .page-title {
+  margin: 0;
 }
 
-.actions {
-  display: flex;
-  justify-content: center;
+/* Mobile: arrow on its own line above the title. */
+@media (max-width: 767px) {
+  .page-header app-back-link {
+    position: static;
+    display: block;
+    transform: none;
+    text-align: left;
+  }
 }

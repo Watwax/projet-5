@@ -34,11 +34,12 @@ describe('FeedComponent', () => {
     await create();
 
     expect(postService.getFeed).toHaveBeenCalledWith('desc');
-    const items = el.querySelectorAll('a.post');
+    const items = el.querySelectorAll('li.post');
     expect(items.length).toBe(2);
-    expect(items[0].querySelector('h2')?.textContent).toBe('Récent');
-    expect(items[0].getAttribute('href')).toBe('/posts/2');
-    expect(items[0].textContent).toContain('02/12/2026');
+    const link = items[0].querySelector('h2 a.post-link')!;
+    expect(link.textContent).toBe('Récent');
+    expect(link.getAttribute('href')).toBe('/posts/2');
+    expect(items[0].querySelector('time')?.textContent).toBe('02/12/2026');
     expect(items[0].textContent).toContain('bob');
     expect(el.querySelector('a.btn-primary')?.getAttribute('href')).toBe('/posts/new');
   });
@@ -47,15 +48,17 @@ describe('FeedComponent', () => {
     postService.getFeed.mockReturnValue(of(posts));
     await create();
     const sortButton = el.querySelector<HTMLButtonElement>('button.sort')!;
-    expect(sortButton.textContent).toContain('plus récent');
+    expect(sortButton.textContent).toContain('Trier par');
+    expect(sortButton.getAttribute('aria-label')).toContain('plus récents d’abord');
 
     postService.getFeed.mockReturnValue(of([...posts].reverse()));
     sortButton.click();
     fixture.detectChanges();
 
     expect(postService.getFeed).toHaveBeenLastCalledWith('asc');
-    expect(sortButton.textContent).toContain('plus ancien');
-    expect(el.querySelector('a.post h2')?.textContent).toBe('Ancien');
+    expect(sortButton.getAttribute('aria-label')).toContain('plus anciens d’abord');
+    expect(sortButton.querySelector('svg')?.classList).toContain('asc');
+    expect(el.querySelector('li.post h2')?.textContent?.trim()).toBe('Ancien');
 
     sortButton.click();
     fixture.detectChanges();

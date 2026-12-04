@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { Topic } from '../../../../core/models/topic.model';
 import { PostService } from '../../../../core/services/post.service';
 import { TopicService } from '../../../../core/services/topic.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
+import { BackLinkComponent } from '../../../../shared/components/back-link/back-link.component';
 
 /** Same limits as the API (CreatePostRequest). */
 export const POST_TITLE_MAX_LENGTH = 255;
@@ -17,7 +18,7 @@ export const POST_CONTENT_MAX_LENGTH = 10000;
   selector: 'app-post-create',
   templateUrl: './post-create.component.html',
   styleUrls: ['./post-create.component.css'],
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, BackLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostCreateComponent {

@@ -1,33 +1,56 @@
-<a routerLink="/feed" class="back" aria-label="Retour au fil d’actualité">←</a>
-<h1>Créer un nouvel article</h1>
+<div class="page-header">
+  <app-back-link link="/feed" label="Retour au fil d’actualité" />
+  <h1 class="page-title">Créer un nouvel article</h1>
+</div>
 
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="post-form">
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form-column form-outlined">
   <div class="form-field">
-    <label for="topic">Thème</label>
-    <select id="topic" formControlName="topicId">
+    <label for="topic" class="visually-hidden">Thème</label>
+    <select
+      id="topic"
+      formControlName="topicId"
+      [class.placeholder]="form.controls.topicId.value === null"
+      [attr.aria-invalid]="form.controls.topicId.touched && form.controls.topicId.invalid"
+      [attr.aria-describedby]="form.controls.topicId.touched && form.controls.topicId.invalid ? 'topic-error' : null"
+    >
       <option [ngValue]="null" disabled>Sélectionner un thème</option>
       @for (topic of topics(); track topic.id) {
         <option [ngValue]="topic.id">{{ topic.name }}</option>
       }
     </select>
     @if (form.controls.topicId.touched && form.controls.topicId.invalid) {
-      <p class="field-error">Veuillez choisir un thème.</p>
+      <p id="topic-error" class="field-error">Veuillez choisir un thème.</p>
     }
   </div>
 
   <div class="form-field">
-    <label for="title">Titre de l’article</label>
-    <input id="title" type="text" formControlName="title" />
+    <label for="title" class="visually-hidden">Titre de l’article</label>
+    <input
+      id="title"
+      type="text"
+      formControlName="title"
+      placeholder="Titre de l’article"
+      [attr.maxlength]="titleMax"
+      [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
+      [attr.aria-describedby]="form.controls.title.touched && form.controls.title.invalid ? 'title-error' : null"
+    />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="field-error">Le titre est obligatoire ({{ titleMax }} caractères maximum).</p>
+      <p id="title-error" class="field-error">Le titre est obligatoire ({{ titleMax }} caractères maximum).</p>
     }
   </div>
 
   <div class="form-field">
-    <label for="content">Contenu de l’article</label>
-    <textarea id="content" rows="10" formControlName="content"></textarea>
+    <label for="content" class="visually-hidden">Contenu de l’article</label>
+    <textarea
+      id="content"
+      rows="8"
+      formControlName="content"
+      placeholder="Contenu de l’article"
+      [attr.aria-invalid]="form.controls.content.touched && form.controls.content.invalid"
+      [attr.aria-describedby]="form.controls.content.touched && form.controls.content.invalid ? 'content-error' : null"
+    ></textarea>
     @if (form.controls.content.touched && form.controls.content.invalid) {
-      <p class="field-error">Le contenu est obligatoire ({{ contentMax }} caractères maximum).</p>
+      <p id="content-error" class="field-error">Le contenu est obligatoire ({{ contentMax }} caractères maximum).</p>
     }
   </div>
 
@@ -35,7 +58,7 @@
     <p class="form-error" role="alert">{{ message }}</p>
   }
 
-  <div class="actions">
+  <div class="form-actions">
     <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">Créer</button>
   </div>
 </form>

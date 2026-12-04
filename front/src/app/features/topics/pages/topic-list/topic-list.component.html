@@ -1,25 +1,28 @@
+<h1 class="visually-hidden">Thèmes</h1>
+
 @if (errorMessage(); as message) {
   <p class="form-error" role="alert">{{ message }}</p>
 }
 @if (loading()) {
-  <p>Chargement…</p>
+  <p class="status-message" role="status">Chargement…</p>
 } @else {
-  <ul class="topics">
+  <ul class="card-grid" aria-label="Thèmes">
     @for (topic of topics(); track topic.id) {
-      <li class="topic">
-        <h2>{{ topic.name }}</h2>
-        <p>{{ topic.description }}</p>
+      <li class="card topic">
+        <h2 class="card-title">{{ topic.name }}</h2>
+        <p class="card-text">{{ topic.description }}</p>
         <button
           type="button"
           class="btn btn-primary"
           [disabled]="topic.subscribed || pending().has(topic.id)"
+          [attr.aria-label]="(topic.subscribed ? 'Déjà abonné au thème ' : 'S’abonner au thème ') + topic.name"
           (click)="subscribe(topic)"
         >
           {{ topic.subscribed ? 'Déjà abonné' : 'S’abonner' }}
         </button>
       </li>
     } @empty {
-      <li>Aucun thème disponible.</li>
+      <li class="status-message">Aucun thème disponible.</li>
     }
   </ul>
 }
