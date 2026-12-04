@@ -41,6 +41,7 @@ export class ProfileComponent {
     password: ['', PASSWORD_VALIDATORS],
   });
 
+  /** Loads the profile to fill the form and the subscription list. */
   constructor() {
     this.userService
       .getProfile()
@@ -57,6 +58,7 @@ export class ProfileComponent {
       });
   }
 
+  /** Saves email, username and, if filled, the new password (an empty password is sent as null). */
   protected save(): void {
     if (this.form.invalid || this.saving()) {
       return;
@@ -78,6 +80,7 @@ export class ProfileComponent {
     });
   }
 
+  /** Unsubscribes from a topic and removes it from the list. */
   protected unsubscribe(topic: Topic): void {
     this.subscriptionError.set(null);
     this.topicService.unsubscribe(topic.id).subscribe({
@@ -87,6 +90,7 @@ export class ProfileComponent {
     });
   }
 
+  /** Displays a profile returned by the API (the password field is emptied). */
   private show(profile: UserProfile): void {
     this.form.reset({ email: profile.email, username: profile.username, password: '' });
     this.subscriptions.set(profile.subscriptions);

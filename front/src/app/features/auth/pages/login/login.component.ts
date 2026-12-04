@@ -7,6 +7,7 @@ import { LOGGED_IN_HOME } from '../../../../core/guards/auth.guard';
 import { AuthService } from '../../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 
+/** Login with email or username + password; on success, goes to the feed. */
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -25,6 +26,7 @@ export class LoginComponent {
     password: ['', Validators.required],
   });
 
+  /** Sends the credentials (ignored while invalid or already sending); the API error is shown on failure. */
   protected submit(): void {
     if (this.form.invalid || this.submitting()) {
       return;

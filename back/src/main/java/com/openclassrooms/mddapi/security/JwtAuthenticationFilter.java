@@ -32,6 +32,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	private final JwtService jwtService;
 
 	/**
+	 * Creates the filter (built by {@code SecurityConfiguration}).
+	 *
 	 * @param jwtService reads and checks the tokens
 	 */
 	public JwtAuthenticationFilter(JwtService jwtService) {

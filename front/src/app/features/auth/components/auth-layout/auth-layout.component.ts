@@ -15,5 +15,6 @@ import { BackLinkComponent } from '../../../../shared/components/back-link/back-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthLayoutComponent {
+  /** Page heading ("Se connecter", "Inscription"). */
   readonly title = input.required<string>();
 }

@@ -34,6 +34,7 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BackLinkComponent {
+  /** Target route of the arrow. */
   readonly link = input.required<string>();
   /** Accessible name: the arrow alone says nothing to a screen reader. */
   readonly label = input.required<string>();

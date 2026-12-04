@@ -30,6 +30,8 @@ public class CommentController {
 	private final ICommentService commentService;
 
 	/**
+	 * Creates the controller.
+	 *
 	 * @param commentService business logic, injected by Spring
 	 */
 	public CommentController(ICommentService commentService) {

@@ -6,6 +6,8 @@ package com.openclassrooms.mddapi.exception;
 public class ConflictException extends RuntimeException {
 
 	/**
+	 * Creates the exception.
+	 *
 	 * @param message French message sent to the client
 	 */
 	public ConflictException(String message) {

@@ -38,6 +38,7 @@ export class MainLayoutComponent {
 
   protected readonly menuOpen = signal(false);
 
+  /** Closes the mobile drawer after every navigation. */
   constructor() {
     this.router.events
       .pipe(
@@ -47,6 +48,7 @@ export class MainLayoutComponent {
       .subscribe(() => this.closeMenu());
   }
 
+  /** Opens or closes the mobile drawer. */
   protected toggleMenu(): void {
     if (this.menuOpen()) {
       this.closeMenu(true);
@@ -59,7 +61,11 @@ export class MainLayoutComponent {
     });
   }
 
-  /** @param restoreFocus gives the focus back to the burger button (keyboard close). */
+  /**
+   * Closes the mobile drawer.
+   *
+   * @param restoreFocus gives the focus back to the burger button (keyboard close).
+   */
   protected closeMenu(restoreFocus = false): void {
     if (!this.menuOpen()) {
       return;
@@ -70,10 +76,12 @@ export class MainLayoutComponent {
     }
   }
 
+  /** Skip link: moves the keyboard focus to the main content. */
   protected skipToContent(): void {
     this.main().nativeElement.focus();
   }
 
+  /** Client-side logout: forgets the token and goes back to the public home page. */
   protected logout(): void {
     this.authService.logout();
     this.router.navigateByUrl('/');

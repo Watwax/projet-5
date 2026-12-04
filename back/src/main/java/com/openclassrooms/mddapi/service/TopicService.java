@@ -28,7 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class TopicService implements ITopicService {
 
-
 	private final TopicRepository topicRepository;
 	private final UserRepository userRepository;
 	private final TopicMapper topicMapper;

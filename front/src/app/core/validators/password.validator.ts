@@ -6,6 +6,7 @@ import { Validators } from '@angular/forms';
  */
 export const PASSWORD_PATTERN = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z\d]).{8,}$/;
 
+/** Rule shown under the password fields and used as error message. */
 export const PASSWORD_RULE_MESSAGE =
   'Au moins 8 caractères, dont un chiffre, une minuscule, une majuscule et un caractère spécial.';
 

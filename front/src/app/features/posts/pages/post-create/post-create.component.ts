@@ -9,8 +9,9 @@ import { TopicService } from '../../../../core/services/topic.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 import { BackLinkComponent } from '../../../../shared/components/back-link/back-link.component';
 
-/** Same limits as the API (CreatePostRequest). */
+/** Same limit as the API (CreatePostRequest). */
 export const POST_TITLE_MAX_LENGTH = 255;
+/** Same limit as the API (CreatePostRequest). */
 export const POST_CONTENT_MAX_LENGTH = 10000;
 
 /** Form to write a post: topic, title and content. The author and the date are set by the server. */
@@ -38,6 +39,7 @@ export class PostCreateComponent {
     content: ['', [Validators.required, Validators.maxLength(POST_CONTENT_MAX_LENGTH), Validators.pattern(/\S/)]],
   });
 
+  /** Loads every topic for the select (a post can be written in any topic). */
   constructor() {
     inject(TopicService)
       .getAll()
@@ -48,6 +50,7 @@ export class PostCreateComponent {
       });
   }
 
+  /** Creates the post, then opens its page. */
   protected submit(): void {
     const { topicId, title, content } = this.form.getRawValue();
     if (this.form.invalid || topicId === null || this.submitting()) {

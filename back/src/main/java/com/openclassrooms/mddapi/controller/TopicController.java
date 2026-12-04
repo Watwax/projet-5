@@ -30,6 +30,8 @@ public class TopicController {
 	private final ITopicService topicService;
 
 	/**
+	 * Creates the controller.
+	 *
 	 * @param topicService business logic, injected by Spring
 	 */
 	public TopicController(ITopicService topicService) {

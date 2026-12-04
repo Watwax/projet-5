@@ -30,6 +30,8 @@ public class AuthController {
 	private final IAuthService authService;
 
 	/**
+	 * Creates the controller.
+	 *
 	 * @param authService business logic, injected by Spring
 	 */
 	public AuthController(IAuthService authService) {

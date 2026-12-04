@@ -26,6 +26,8 @@ public class JwtService {
 	private final long expirationMs;
 
 	/**
+	 * Decodes the signing key once at startup and checks the token lifetime.
+	 *
 	 * @param base64Secret Base64 key of at least 32 bytes ({@code JWT_SECRET})
 	 * @param expirationMs token lifetime in milliseconds ({@code JWT_EXPIRATION_MS})
 	 */

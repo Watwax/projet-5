@@ -12,7 +12,12 @@ import com.openclassrooms.mddapi.model.Comment;
  */
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
-	/** Comments of a post, oldest first, with their author fetched in the same query. */
+	/**
+	 * Comments of a post, oldest first (ties broken by id), with their author fetched in the same query.
+	 *
+	 * @param postId post id
+	 * @return the comments, possibly empty
+	 */
 	@EntityGraph(attributePaths = "author")
 	List<Comment> findByPostIdOrderByCreatedAtAscIdAsc(Long postId);
 }

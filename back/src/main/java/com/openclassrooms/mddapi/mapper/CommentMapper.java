@@ -15,6 +15,8 @@ import com.openclassrooms.mddapi.model.Comment;
 public class CommentMapper {
 
 	/**
+	 * Converts one comment.
+	 *
 	 * @param comment the comment, with its author loaded
 	 * @return the DTO
 	 */
@@ -24,6 +26,8 @@ public class CommentMapper {
 	}
 
 	/**
+	 * Converts a list of comments, keeping their order.
+	 *
 	 * @param comments the comments, with their author loaded
 	 * @return the DTOs, in the same order
 	 */

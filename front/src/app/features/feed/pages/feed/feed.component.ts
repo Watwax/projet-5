@@ -27,6 +27,7 @@ export class FeedComponent {
   /** switchMap drops the answer of a previous sort if the user toggles quickly. */
   private readonly sortChanges = new BehaviorSubject<SortOrder>(this.sort());
 
+  /** Reloads the feed each time the sort order changes (and once at start). */
   constructor() {
     this.sortChanges
       .pipe(
@@ -52,6 +53,7 @@ export class FeedComponent {
       });
   }
 
+  /** Switches between newest first and oldest first. */
   protected toggleSort(): void {
     this.sort.update((sort) => (sort === 'desc' ? 'asc' : 'desc'));
     this.sortChanges.next(this.sort());

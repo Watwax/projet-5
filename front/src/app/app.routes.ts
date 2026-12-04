@@ -2,6 +2,10 @@ import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/guards/auth.guard';
 
+/**
+ * Guest pages (home, login, register) are closed to logged-in users by guestGuard; the other pages
+ * share MainLayoutComponent (header) and require a token (authGuard). Every page is lazy-loaded.
+ */
 export const routes: Routes = [
   {
     path: '',

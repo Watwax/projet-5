@@ -35,6 +35,8 @@ public class PostController {
 	private final IPostService postService;
 
 	/**
+	 * Creates the controller.
+	 *
 	 * @param postService business logic, injected by Spring
 	 */
 	public PostController(IPostService postService) {

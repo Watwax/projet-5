@@ -17,6 +17,8 @@ import com.openclassrooms.mddapi.model.Post;
 public class PostMapper {
 
 	/**
+	 * Converts a post to its feed (summary) form.
+	 *
 	 * @param post the post, with its topic and author loaded
 	 * @return the feed DTO
 	 */
@@ -27,6 +29,8 @@ public class PostMapper {
 	}
 
 	/**
+	 * Converts a list of posts, keeping their order.
+	 *
 	 * @param posts the posts, with their topic and author loaded
 	 * @return the feed DTOs, in the same order
 	 */
@@ -35,6 +39,8 @@ public class PostMapper {
 	}
 
 	/**
+	 * Converts a post and its comments to the detail form.
+	 *
 	 * @param post     the post, with its topic and author loaded
 	 * @param comments its comments, already converted
 	 * @return the detail DTO

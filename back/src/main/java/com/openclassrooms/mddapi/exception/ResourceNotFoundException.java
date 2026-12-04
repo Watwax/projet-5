@@ -6,6 +6,8 @@ package com.openclassrooms.mddapi.exception;
 public class ResourceNotFoundException extends RuntimeException {
 
 	/**
+	 * Creates the exception.
+	 *
 	 * @param message French message sent to the client
 	 */
 	public ResourceNotFoundException(String message) {
@@ -13,6 +15,8 @@ public class ResourceNotFoundException extends RuntimeException {
 	}
 
 	/**
+	 * Factory for an unknown topic id.
+	 *
 	 * @return the exception for an unknown topic
 	 */
 	public static ResourceNotFoundException topic() {
@@ -20,6 +24,8 @@ public class ResourceNotFoundException extends RuntimeException {
 	}
 
 	/**
+	 * Factory for an unknown post id.
+	 *
 	 * @return the exception for an unknown post
 	 */
 	public static ResourceNotFoundException post() {

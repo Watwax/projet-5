@@ -13,6 +13,7 @@ import {
   USERNAME_VALIDATORS,
 } from '../../../../core/validators/password.validator';
 
+/** Registration form (same rules as the API); the user is logged in right after. */
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
@@ -33,6 +34,7 @@ export class RegisterComponent {
     password: ['', [Validators.required, ...PASSWORD_VALIDATORS]],
   });
 
+  /** Creates the account (ignored while invalid or already sending); the API error is shown on failure. */
   protected submit(): void {
     if (this.form.invalid || this.submitting()) {
       return;

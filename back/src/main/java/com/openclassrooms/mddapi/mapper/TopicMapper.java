@@ -12,6 +12,8 @@ import com.openclassrooms.mddapi.model.Topic;
 public class TopicMapper {
 
 	/**
+	 * Converts a topic for the current user.
+	 *
 	 * @param topic      the topic
 	 * @param subscribed whether the current user follows it
 	 * @return the DTO

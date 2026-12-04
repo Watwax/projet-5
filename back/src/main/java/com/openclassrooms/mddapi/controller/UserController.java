@@ -28,6 +28,8 @@ public class UserController {
 	private final IUserService userService;
 
 	/**
+	 * Creates the controller.
+	 *
 	 * @param userService business logic, injected by Spring
 	 */
 	public UserController(IUserService userService) {

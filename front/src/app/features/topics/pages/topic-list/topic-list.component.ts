@@ -21,6 +21,7 @@ export class TopicListComponent {
   /** Ids of the topics whose subscription request is in progress. */
   protected readonly pending = signal<ReadonlySet<number>>(new Set());
 
+  /** Loads every topic with its subscription state. */
   constructor() {
     this.topicService
       .getAll()
@@ -37,6 +38,7 @@ export class TopicListComponent {
       });
   }
 
+  /** Subscribes to a topic (one request at a time per topic); the button then reads "Déjà abonné". */
   protected subscribe(topic: Topic): void {
     if (topic.subscribed || this.pending().has(topic.id)) {
       return;
@@ -55,6 +57,7 @@ export class TopicListComponent {
     });
   }
 
+  /** Adds or removes a topic from the in-progress set (a new Set, so that the signal notifies). */
   private setPending(id: number, pending: boolean): void {
     this.pending.update((ids) => {
       const next = new Set(ids);

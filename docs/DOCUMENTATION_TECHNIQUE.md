@@ -233,8 +233,8 @@ Accessibilité : lien « Aller au contenu », focus visible, `aria-label` sur le
 
 ## 8. Conventions de code
 
-- **Back** : injection par constructeur (jamais `@Autowired` sur un champ) ; interface + implémentation `@Service` ; DTO en records ; mappers écrits à la main ; JavaDoc sur chaque méthode publique des contrôleurs, services, mappers et de la sécurité ; messages d'erreur en français ; indentation par tabulations.
-- **Front** : composants standalone (sans écrire `standalone: true`), `inject()`, signals, intercepteurs et gardes fonctionnels, URL relatives `/api/...` ; indentation 2 espaces.
+- **Back** : injection par constructeur (jamais `@Autowired` sur un champ) ; interface + implémentation `@Service` ; DTO en records ; mappers écrits à la main ; JavaDoc sur chaque méthode publique des contrôleurs, services, mappers et de la sécurité ; messages d'erreur en français ; indentation par tabulations (fixée par `back/.editorconfig`). La JavaDoc complète se génère avec `./mvnw javadoc:javadoc` (`target/reports/apidocs/index.html`) ; `javadoc -Xdoclint:all` ne signale aucun élément public non documenté.
+- **Front** : composants standalone (sans écrire `standalone: true`), `inject()`, signals, intercepteurs et gardes fonctionnels, URL relatives `/api/...` ; JSDoc sur les classes, les méthodes appelées par les templates et les fonctions exportées ; indentation 2 espaces (`front/.editorconfig`).
 - **Règles partagées** : toute règle de validation existe des deux côtés avec les mêmes valeurs (`PasswordRules` / `UsernameRules` ↔ `core/validators/password.validator.ts`).
 - **Seuils de couverture** : 70 % minimum, vérifié par `./mvnw verify` (JaCoCo) et `npm run test:coverage` (Jest).
 
@@ -247,5 +247,6 @@ Accessibilité : lien « Aller au contenu », focus visible, `aria-label` sur le
 | `main` | version livrée : ne reçoit que des merges de `develop`, chaque livraison est taguée (`vX.Y.Z`) |
 | `develop` | intégration des étapes terminées |
 | `etapeN` | travail d'une étape du projet, mergée dans `develop` une fois terminée et testée |
+| `release/X.Y.Z` | figée depuis `main` au moment d'une livraison (`release/1.0.0` pour le MVP), en même temps que le tag `vX.Y.Z` |
 
 Messages de commit en français, à l'impératif ou au nominatif, préfixés par la partie concernée (`Front :`, `API … :`, `Tests :`, `Documentation …`).

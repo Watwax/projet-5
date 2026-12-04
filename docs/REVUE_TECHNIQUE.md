@@ -68,6 +68,9 @@ Revue complète du code réalisée le **4 décembre 2026** (branche `etape7`), a
 | 9 | JavaDoc manquante : classes d'implémentation des services, repositories, constructeurs, filtre JWT, classe principale ; JSDoc manquante sur les méthodes des services HTTP du front. | Ajoutée. |
 | 10 | Dépendance `@angular/animations` inutilisée. | Retirée de `package.json`. |
 | 11 | `front/README.md` généré pour Angular 20 / Karma ; configuration de débogage VS Code pointant vers Karma. | README du front réécrit (Jest, Cypress, organisation) ; configuration de débogage Jest. |
+| 12 | Finalisation : `javadoc -Xdoclint:all` signalait des constructeurs et méthodes de mappers sans phrase de description, des méthodes de repositories sans `@param` / `@return` et des constantes de `PasswordRules` / `UsernameRules` non commentées. | JavaDoc complétée (plus aucun avertissement hors constructeurs générés par Lombok). |
+| 13 | Finalisation : JSDoc absente sur `LoginComponent`, `RegisterComponent`, la configuration et les routes, et sur les méthodes appelées par les templates. | JSDoc ajoutée. |
+| 14 | Finalisation : lignes vides en double dans `PostService` et `TopicService` ; aucune règle d'indentation écrite pour le back. | Lignes supprimées ; `back/.editorconfig` (tabulations pour Java et XML). |
 
 Après ces corrections : back, front et E2E de nouveau au vert, couverture inchangée (voir le [rapport de tests](RAPPORT_TESTS.md)).
 

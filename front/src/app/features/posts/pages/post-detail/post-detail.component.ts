@@ -36,6 +36,7 @@ export class PostDetailComponent implements OnInit {
     content: ['', [Validators.required, Validators.maxLength(COMMENT_MAX_LENGTH), Validators.pattern(/\S/)]],
   });
 
+  /** Loads the post in ngOnInit: the :id input is not set yet in the constructor. */
   ngOnInit(): void {
     this.postService
       .getById(Number(this.id()))
@@ -46,6 +47,7 @@ export class PostDetailComponent implements OnInit {
       });
   }
 
+  /** Sends the comment and appends the server's answer (author and date set by the API) to the list. */
   protected addComment(): void {
     const post = this.post();
     if (!post || this.commentForm.invalid || this.submitting()) {

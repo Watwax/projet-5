@@ -17,6 +17,7 @@ Le dépôt contient deux applications :
 | [FAQ utilisateur](./docs/FAQ.md) | cas d'usage, erreurs courantes et solutions |
 | [Justification des choix](./docsForContext/JustificationsDesChoix.docx) | choix techniques argumentés (livrable) |
 | Swagger UI (API lancée) | <http://localhost:9000/api/swagger> |
+| JavaDoc du back-end | `cd back && ./mvnw javadoc:javadoc`, puis ouvrir `back/target/reports/apidocs/index.html` |
 
 ## Prérequis
 

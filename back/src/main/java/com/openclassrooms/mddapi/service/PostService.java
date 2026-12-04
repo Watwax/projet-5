@@ -33,7 +33,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class PostService implements IPostService {
 
-
 	private final PostRepository postRepository;
 	private final TopicRepository topicRepository;
 	private final UserRepository userRepository;
