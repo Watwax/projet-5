@@ -12,4 +12,8 @@ module.exports = {
   ],
   coverageDirectory: '<rootDir>/coverage/jest',
   coverageReporters: ['text-summary', 'html', 'lcov'],
+  // `npm run test:coverage` fails below 70 % (project minimum)
+  coverageThreshold: {
+    global: { statements: 70, branches: 70, functions: 70, lines: 70 },
+  },
 };
