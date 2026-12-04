@@ -3,6 +3,7 @@ package com.openclassrooms.mddapi.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -204,5 +205,29 @@ class AuthIntegrationTest {
 
 		mockMvc.perform(get("/api/topics").header(HttpHeaders.AUTHORIZATION, token))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void apiResponses_carryTheSecurityHeaders() throws Exception {
+		String token = token(register("gina@test.fr", "gina", PASSWORD).andExpect(status().isCreated()));
+
+		// Spring Security defaults: no MIME sniffing, no framing (clickjacking), no caching of private data.
+		mockMvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+				.andExpect(status().isOk())
+				.andExpect(header().string("X-Content-Type-Options", "nosniff"))
+				.andExpect(header().string("X-Frame-Options", "DENY"))
+				.andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, max-age=0, must-revalidate"));
+	}
+
+	@Test
+	void crossOriginRequest_getsNoCorsHeader() throws Exception {
+		String token = token(register("hank@test.fr", "hank", PASSWORD).andExpect(status().isCreated()));
+
+		// No CORS configuration: the Angular client goes through the dev-server proxy (same origin),
+		// so a browser on another site cannot read the answers of the API.
+		mockMvc.perform(get("/api/topics")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+				.header(HttpHeaders.ORIGIN, "https://evil.example"))
+				.andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
 	}
 }

@@ -61,10 +61,11 @@ describe('Topics, posts and profile', () => {
 
     // Feed: the post is there, and the sort toggles.
     cy.contains('nav a', 'Articles').click();
-    cy.contains('a.post', title).should('be.visible');
-    cy.contains('button', 'plus récent').click();
-    cy.contains('button', 'plus ancien');
-    cy.contains('a.post', title).click();
+    cy.contains('a.post-link', title).should('be.visible');
+    cy.get('button.sort').should('have.attr', 'aria-label').and('contain', 'plus récents');
+    cy.get('button.sort').click();
+    cy.get('button.sort').should('have.attr', 'aria-label').and('contain', 'plus anciens');
+    cy.contains('a.post-link', title).click();
     cy.get('h1').should('have.text', title);
   });
 
