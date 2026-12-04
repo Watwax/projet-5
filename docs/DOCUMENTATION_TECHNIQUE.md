@@ -248,4 +248,4 @@ Accessibilité : lien « Aller au contenu », focus visible, `aria-label` sur le
 | `develop` | intégration des étapes terminées |
 | `etapeN` | travail d'une étape du projet, mergée dans `develop` une fois terminée et testée |
 
-Messages de commit en français, à l'impératif ou au nominatif, préfixés par la partie concernée (`Front :`, `API … :`, `Tests :`, `Documentation …`). Versionnage sémantique pour les tags (`v1.0.0` = MVP livré).
+Messages de commit en français, à l'impératif ou au nominatif, préfixés par la partie concernée (`Front :`, `API … :`, `Tests :`, `Documentation …`).

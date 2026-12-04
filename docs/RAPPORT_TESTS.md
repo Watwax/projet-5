@@ -112,23 +112,14 @@ Tests:       142 passed, 142 total
 
 | Partie | Commande (depuis le dossier indiqué) | Rapport |
 | --- | --- | --- |
-| Back | `back/` : `./mvnw verify` | `back/target/site/jacoco/index.html` |
+| Back | `back/` : `mvn verify` | `back/target/site/jacoco/index.html` |
 | Front | `front/` : `npm run test:coverage` | `front/coverage/jest/index.html` |
 | E2E | `front/` : `npm run e2e` (API **et** `npm run start` lancés) | console, captures en cas d'échec dans `front/cypress/screenshots` |
 
 Les tests du back et de Jest ne demandent ni Docker, ni MySQL, ni fichier `.env`.
 
-## 6. Tests manuels complémentaires
 
-À vérifier à la main dans le navigateur, en complément des tests automatisés :
-
-- [ ] chaque écran en desktop et en mobile (outil responsive du navigateur, largeur < 768 px), comparé aux maquettes ;
-- [ ] navigation au clavier (lien d'évitement, focus visible, fermeture du tiroir avec Échap) ;
-- [ ] persistance de la connexion après fermeture et réouverture du navigateur ;
-- [ ] déconnexion automatique quand la base est réinitialisée (token valide d'un utilisateur disparu → 401 → retour à la connexion) ;
-- [ ] Swagger UI : chaque endpoint appelé avec un token.
-
-## 7. Limites
+## 6. Limites
 
 - Pas de test de charge ni de performance (hors périmètre MVP).
 - Pas de couverture mesurée pour Cypress (l'instrumentation du code n'apporterait rien de plus que Jest à 100 %).
