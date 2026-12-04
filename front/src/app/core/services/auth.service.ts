@@ -35,12 +35,14 @@ export class AuthService {
     return true;
   }
 
+  /** `POST /api/auth/register`: creates the account and stores the returned token (logged in right away). */
   register(request: RegisterRequest): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${this.baseUrl}/register`, request)
       .pipe(tap((response) => this.storeToken(response.token)));
   }
 
+  /** `POST /api/auth/login` with email or username: stores the returned token. */
   login(request: LoginRequest): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${this.baseUrl}/login`, request)

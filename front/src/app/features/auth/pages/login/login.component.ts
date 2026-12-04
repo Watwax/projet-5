@@ -10,7 +10,6 @@ import { apiErrorMessage } from '../../../../core/utils/api-error';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
   imports: [ReactiveFormsModule, AuthLayoutComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

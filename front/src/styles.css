@@ -18,6 +18,9 @@
   --color-placeholder: #6b6b6b; /* 5.3:1 on white */
   --color-error: #c62828;
   --color-success: #2e7d32;
+  --color-surface-hover: #ececec; /* hovered grey card */
+  --color-avatar: #e0e0e0; /* avatar background in the header */
+  --color-backdrop: rgb(255 255 255 / 70%); /* behind the mobile drawer */
 
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-size-sm: 0.875rem;
@@ -291,5 +294,23 @@ textarea {
   *::before,
   *::after {
     transition: none !important;
+  }
+}
+
+/* Login and register forms (inside auth-layout) */
+.auth-form {
+  width: 100%;
+  max-width: var(--form-width);
+}
+
+.auth-form .actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-sm);
+}
+
+@media (max-width: 767px) {
+  .auth-form {
+    max-width: none;
   }
 }

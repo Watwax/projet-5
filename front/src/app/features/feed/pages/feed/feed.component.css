@@ -39,7 +39,7 @@
 }
 
 .post:hover {
-  background: #ececec;
+  background: var(--color-surface-hover);
 }
 
 .post:focus-within {

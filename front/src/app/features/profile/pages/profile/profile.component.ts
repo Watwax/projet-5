@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
 import { Topic } from '../../../../core/models/topic.model';
 import { UserProfile } from '../../../../core/models/user.model';
@@ -8,10 +8,10 @@ import { TopicService } from '../../../../core/services/topic.service';
 import { UserService } from '../../../../core/services/user.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
 import {
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_PATTERN,
+  EMAIL_VALIDATORS,
   PASSWORD_RULE_MESSAGE,
-  USERNAME_PATTERN,
+  PASSWORD_VALIDATORS,
+  USERNAME_VALIDATORS,
 } from '../../../../core/validators/password.validator';
 
 /** Profile page: edit email, username and password; list of subscriptions with "Se désabonner". */
@@ -36,9 +36,9 @@ export class ProfileComponent {
 
   /** The password is optional here: left empty, it is not changed. */
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(USERNAME_PATTERN)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
-    password: ['', [Validators.pattern(PASSWORD_PATTERN), Validators.maxLength(PASSWORD_MAX_LENGTH)]],
+    username: ['', USERNAME_VALIDATORS],
+    email: ['', EMAIL_VALIDATORS],
+    password: ['', PASSWORD_VALIDATORS],
   });
 
   constructor() {
