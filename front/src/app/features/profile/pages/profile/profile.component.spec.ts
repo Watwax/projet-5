@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { UserProfile } from '../../../../core/models/user.model';
 import { TopicService } from '../../../../core/services/topic.service';
@@ -105,6 +105,32 @@ describe('ProfileComponent', () => {
 
     expect(el.querySelector('.form-error')?.textContent).toContain('Cet e-mail est déjà utilisé');
     expect(el.querySelector('.form-success')).toBeNull();
+  });
+
+  it('does not save an invalid form, even if submitted', () => {
+    type('email', 'pas-un-email');
+    submit();
+
+    expect(userService.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('saves only once on a double submit', () => {
+    userService.updateProfile.mockReturnValue(new Subject());
+    submit();
+    submit();
+
+    expect(userService.updateProfile).toHaveBeenCalledTimes(1);
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  it('shows an error when the profile cannot be loaded', () => {
+    userService.getProfile.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    fixture = TestBed.createComponent(ProfileComponent);
+    el = fixture.nativeElement;
+    fixture.detectChanges();
+
+    expect(el.querySelector('.form-error')?.textContent).toContain('Impossible de charger le profil.');
+    expect(el.querySelectorAll('.topic').length).toBe(0);
   });
 
   it('unsubscribes and removes the topic from the list', () => {

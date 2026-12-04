@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import com.openclassrooms.mddapi.security.JwtAuthenticationFilter;
 import com.openclassrooms.mddapi.security.JwtService;
 
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -25,8 +26,10 @@ import tools.jackson.databind.json.JsonMapper;
  * authentication endpoints and the API documentation.
  * <p>
  * Requests are authenticated by {@link JwtAuthenticationFilter} from their Bearer token;
- * the principal is the user id.
+ * the principal is the user id. A request refused for lack of a valid token is answered with
+ * a 401 ProblemDetail and logged at WARN, like the other client errors.
  */
+@Slf4j
 @Configuration
 public class SecurityConfiguration {
 
@@ -60,6 +63,7 @@ public class SecurityConfiguration {
 						.anyRequest().authenticated())
 				.addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
 				.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request, response, ex) -> {
+					log.warn("{} {} -> 401 Authentification requise", request.getMethod(), request.getRequestURI());
 					ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Authentification requise");
 					problem.setInstance(URI.create(request.getRequestURI()));
 					response.setStatus(HttpStatus.UNAUTHORIZED.value());

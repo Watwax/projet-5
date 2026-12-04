@@ -4,14 +4,17 @@ import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
@@ -24,9 +27,10 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Turns every error of the API into a {@link ProblemDetail} (RFC 9457).
  * <p>
- * Spring MVC errors (malformed JSON, unsupported method…) are already handled by
- * {@link ResponseEntityExceptionHandler}; this class adds the business exceptions and the
- * per-field details of validation errors.
+ * Spring MVC errors (malformed JSON, non-numeric id, unsupported method…) are built by
+ * {@link ResponseEntityExceptionHandler}; {@link #handleExceptionInternal} gives them a French
+ * {@code detail}, an {@code instance} and a log line like the business errors. This class also
+ * adds the business exceptions and the per-field details of validation errors.
  * <p>
  * Every client error is logged at WARN level (method, path, status, detail) and every
  * unexpected error at ERROR level with its stack trace; the client never sees the stack trace.
@@ -34,6 +38,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+	private static final String INTERNAL_ERROR = "Une erreur interne est survenue, veuillez réessayer plus tard";
 
 	/**
 	 * Bean Validation errors on a request body: 400 with an {@code errors} property
@@ -60,6 +66,60 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			log.warn("{} {} -> 400 {}", httpRequest.getMethod(), httpRequest.getRequestURI(), errors);
 		}
 		return ResponseEntity.badRequest().body(problem);
+	}
+
+	/**
+	 * Errors raised by Spring MVC itself (malformed JSON, non-numeric path variable, missing
+	 * parameter, unsupported method or media type, unknown route…): replaces Spring's English
+	 * {@code detail} with a French message, sets the {@code instance} and logs the error like
+	 * the business ones (WARN for a 4xx, ERROR with the stack trace for a 5xx).
+	 *
+	 * @param ex         the exception
+	 * @param body       the problem prepared by Spring
+	 * @param headers    the response headers
+	 * @param statusCode the response status
+	 * @param request    the current request, whose path becomes the {@code instance}
+	 * @return the problem with a French detail
+	 */
+	@Override
+	protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+			HttpStatusCode statusCode, WebRequest request) {
+		ProblemDetail problem = body instanceof ProblemDetail prepared ? prepared : ProblemDetail.forStatus(statusCode);
+		problem.setDetail(frenchDetail(ex, statusCode));
+		if (request instanceof ServletWebRequest servletRequest) {
+			HttpServletRequest httpRequest = servletRequest.getRequest();
+			problem.setInstance(URI.create(httpRequest.getRequestURI()));
+			if (statusCode.is5xxServerError()) {
+				log.error("{} {} -> {}", httpRequest.getMethod(), httpRequest.getRequestURI(), statusCode.value(), ex);
+			} else {
+				log.warn("{} {} -> {} {} ({})", httpRequest.getMethod(), httpRequest.getRequestURI(),
+						statusCode.value(), problem.getDetail(), ex.getMessage());
+			}
+		}
+		return super.handleExceptionInternal(ex, problem, headers, statusCode, request);
+	}
+
+	/** User-facing French message of a Spring MVC error (never echoes the submitted value). */
+	private static String frenchDetail(Exception ex, HttpStatusCode statusCode) {
+		if (statusCode.is5xxServerError()) {
+			return INTERNAL_ERROR;
+		}
+		if (ex instanceof HttpMessageNotReadableException) {
+			return "Le corps de la requête est invalide";
+		}
+		if (ex instanceof TypeMismatchException mismatch) {
+			return "La valeur du paramètre « " + mismatch.getPropertyName() + " » n'est pas valide";
+		}
+		if (ex instanceof MissingServletRequestParameterException missing) {
+			return "Le paramètre « " + missing.getParameterName() + " » est obligatoire";
+		}
+		return switch (statusCode.value()) {
+			case 404 -> "Ressource introuvable";
+			case 405 -> "Méthode HTTP non autorisée pour cette ressource";
+			case 406 -> "Format de réponse non supporté";
+			case 415 -> "Type de contenu non supporté";
+			default -> "Requête invalide";
+		};
 	}
 
 	/**
@@ -134,8 +194,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(Exception.class)
 	public ProblemDetail handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("{} {} -> 500", request.getMethod(), request.getRequestURI(), ex);
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
-				"Une erreur interne est survenue, veuillez réessayer plus tard");
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, INTERNAL_ERROR);
 		problem.setInstance(URI.create(request.getRequestURI()));
 		return problem;
 	}

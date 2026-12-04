@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { PostDetail } from '../../../../core/models/post.model';
 import { PostService } from '../../../../core/services/post.service';
@@ -86,6 +86,29 @@ describe('PostDetailComponent', () => {
     await create();
 
     typeComment('   ');
+    expect(sendButton().disabled).toBe(true);
+  });
+
+  it('does not send an empty comment, even if submitted', async () => {
+    postService.getById.mockReturnValue(of(post));
+    await create();
+
+    el.querySelector('.comment-form')!.dispatchEvent(new Event('submit'));
+
+    expect(postService.addComment).not.toHaveBeenCalled();
+  });
+
+  it('sends the comment only once on a double submit', async () => {
+    postService.getById.mockReturnValue(of(post));
+    postService.addComment.mockReturnValue(new Subject());
+    await create();
+
+    typeComment('Un avis');
+    el.querySelector('.comment-form')!.dispatchEvent(new Event('submit'));
+    el.querySelector('.comment-form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(postService.addComment).toHaveBeenCalledTimes(1);
     expect(sendButton().disabled).toBe(true);
   });
 

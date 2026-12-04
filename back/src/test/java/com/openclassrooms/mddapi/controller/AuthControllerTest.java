@@ -179,7 +179,9 @@ class AuthControllerTest {
 	void register_malformedJson_returns400ProblemDetail() throws Exception {
 		mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("{not json"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.status").value(400));
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.detail").value("Le corps de la requête est invalide"))
+				.andExpect(jsonPath("$.instance").value("/api/auth/register"));
 	}
 
 	@Test

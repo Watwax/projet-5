@@ -141,7 +141,9 @@ class TopicControllerTest {
 	void subscribe_nonNumericId_returns400() throws Exception {
 		mockMvc.perform(post("/api/topics/abc/subscription").with(asUser()))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.status").value(400));
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.detail").value("La valeur du paramètre « id » n'est pas valide"))
+				.andExpect(jsonPath("$.instance").value("/api/topics/abc/subscription"));
 
 		verify(topicService, never()).subscribe(any(), anyLong());
 	}

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Subject, of, throwError } from 'rxjs';
 
 import { Topic } from '../../../../core/models/topic.model';
@@ -73,6 +74,21 @@ describe('TopicListComponent', () => {
     expect(el.querySelector('.form-error')?.textContent).toContain('Thème introuvable');
     expect(buttons()[0].textContent?.trim()).toBe('S’abonner');
     expect(buttons()[0].disabled).toBe(false);
+  });
+
+  it('ignores a click forced on a disabled button (already subscribed or pending)', async () => {
+    topicService.getAll.mockReturnValue(of(topics));
+    topicService.subscribe.mockReturnValue(new Subject<void>());
+    await create();
+    // triggerEventHandler bypasses the disabled attribute and calls the handler directly.
+    const handlers = fixture.debugElement.queryAll(By.css('.topic button'));
+
+    handlers[1].triggerEventHandler('click'); // "Déjà abonné"
+    expect(topicService.subscribe).not.toHaveBeenCalled();
+
+    handlers[0].triggerEventHandler('click');
+    handlers[0].triggerEventHandler('click'); // still pending
+    expect(topicService.subscribe).toHaveBeenCalledTimes(1);
   });
 
   it('shows an error when the topics cannot be loaded', async () => {
