@@ -7,10 +7,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.openclassrooms.mddapi.model.User;
 
+/**
+ * Data access to the {@link User} entity.
+ */
 public interface UserRepository extends JpaRepository<User, Long> {
 
+	/** Registration: is the email already used? */
 	boolean existsByEmail(String email);
 
+	/** Registration: is the username already used? */
 	boolean existsByUsername(String username);
 
 	/** Profile update: is the email used by <b>another</b> account? */

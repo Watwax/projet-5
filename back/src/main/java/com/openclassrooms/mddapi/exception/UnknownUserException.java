@@ -6,6 +6,9 @@ package com.openclassrooms.mddapi.exception;
  */
 public class UnknownUserException extends RuntimeException {
 
+	/**
+	 * Builds the exception with its fixed French message.
+	 */
 	public UnknownUserException() {
 		super("Session invalide, veuillez vous reconnecter");
 	}

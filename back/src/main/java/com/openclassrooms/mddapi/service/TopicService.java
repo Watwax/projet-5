@@ -20,12 +20,14 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Topic list with the subscription state of the current user, and idempotent (un)subscription.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TopicService implements ITopicService {
 
-	static final String TOPIC_NOT_FOUND = "Thème introuvable";
 
 	private final TopicRepository topicRepository;
 	private final UserRepository userRepository;
@@ -47,7 +49,7 @@ public class TopicService implements ITopicService {
 	public void subscribe(Long userId, Long topicId) {
 		User user = loadUser(userId);
 		Topic topic = topicRepository.findById(topicId)
-				.orElseThrow(() -> new ResourceNotFoundException(TOPIC_NOT_FOUND));
+				.orElseThrow(ResourceNotFoundException::topic);
 		boolean alreadySubscribed = user.getSubscriptions().stream().anyMatch(t -> t.getId().equals(topicId));
 		if (!alreadySubscribed) {
 			user.getSubscriptions().add(topic);
@@ -60,7 +62,7 @@ public class TopicService implements ITopicService {
 	public void unsubscribe(Long userId, Long topicId) {
 		User user = loadUser(userId);
 		if (!topicRepository.existsById(topicId)) {
-			throw new ResourceNotFoundException(TOPIC_NOT_FOUND);
+			throw ResourceNotFoundException.topic();
 		}
 		if (user.getSubscriptions().removeIf(t -> t.getId().equals(topicId))) {
 			log.info("User {} unsubscribed from topic {}", userId, topicId);

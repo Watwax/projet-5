@@ -21,8 +21,8 @@ public record RegisterRequest(
 		String email,
 
 		@NotBlank(message = "Le nom d'utilisateur est obligatoire")
-		@Size(min = 3, max = 50, message = "Le nom d'utilisateur doit contenir entre 3 et 50 caractères")
-		@Pattern(regexp = "^[^@\\s]*$", message = "Le nom d'utilisateur ne doit contenir ni espace ni @")
+		@Size(min = UsernameRules.MIN_LENGTH, max = UsernameRules.MAX_LENGTH, message = UsernameRules.LENGTH_MESSAGE)
+		@Pattern(regexp = UsernameRules.REGEX, message = UsernameRules.REGEX_MESSAGE)
 		String username,
 
 		@NotBlank(message = "Le mot de passe est obligatoire")

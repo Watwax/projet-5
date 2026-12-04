@@ -6,6 +6,9 @@ package com.openclassrooms.mddapi.exception;
  */
 public class BadRequestException extends RuntimeException {
 
+	/**
+	 * @param message French message sent to the client
+	 */
 	public BadRequestException(String message) {
 		super(message);
 	}

@@ -31,10 +31,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 	private final JwtService jwtService;
 
+	/**
+	 * @param jwtService reads and checks the tokens
+	 */
 	public JwtAuthenticationFilter(JwtService jwtService) {
 		this.jwtService = jwtService;
 	}
 
+	/**
+	 * Authenticates the request when it carries a valid {@code Bearer} token, with the user id as
+	 * principal. An invalid or expired token leaves the request anonymous: protected routes then
+	 * answer 401 through the security entry point.
+	 */
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {

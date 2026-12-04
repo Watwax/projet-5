@@ -21,6 +21,9 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Profile of the current user: reading and update (email, username, optional password).
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

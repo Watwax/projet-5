@@ -29,6 +29,9 @@ public class CommentController {
 
 	private final ICommentService commentService;
 
+	/**
+	 * @param commentService business logic, injected by Spring
+	 */
 	public CommentController(ICommentService commentService) {
 		this.commentService = commentService;
 	}

@@ -25,12 +25,14 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Feed of the subscribed topics, post creation and post detail with its comments.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PostService implements IPostService {
 
-	static final String POST_NOT_FOUND = "Article introuvable";
 
 	private final PostRepository postRepository;
 	private final TopicRepository topicRepository;
@@ -61,7 +63,7 @@ public class PostService implements IPostService {
 	public PostDto create(Long userId, CreatePostRequest request) {
 		User author = userRepository.findById(userId).orElseThrow(UnknownUserException::new);
 		Topic topic = topicRepository.findById(request.topicId())
-				.orElseThrow(() -> new ResourceNotFoundException(TopicService.TOPIC_NOT_FOUND));
+				.orElseThrow(ResourceNotFoundException::topic);
 		Post post = postMapper.toEntity(request);
 		post.setTopic(topic);
 		post.setAuthor(author);
@@ -74,7 +76,7 @@ public class PostService implements IPostService {
 	@Transactional(readOnly = true)
 	public PostDetailDto getPost(Long postId) {
 		Post post = postRepository.findWithTopicAndAuthorById(postId)
-				.orElseThrow(() -> new ResourceNotFoundException(POST_NOT_FOUND));
+				.orElseThrow(ResourceNotFoundException::post);
 		return postMapper.toDetailDto(post,
 				commentMapper.toDtos(commentRepository.findByPostIdOrderByCreatedAtAscIdAsc(postId)));
 	}

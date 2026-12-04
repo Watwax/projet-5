@@ -29,6 +29,9 @@ public class AuthController {
 
 	private final IAuthService authService;
 
+	/**
+	 * @param authService business logic, injected by Spring
+	 */
 	public AuthController(IAuthService authService) {
 		this.authService = authService;
 	}

@@ -20,6 +20,9 @@ import com.openclassrooms.mddapi.security.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Registration and login: uniqueness checks, BCrypt hashing and JWT issuing.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthService implements IAuthService {

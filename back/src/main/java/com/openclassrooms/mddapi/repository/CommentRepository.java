@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.openclassrooms.mddapi.model.Comment;
 
+/**
+ * Data access to the {@link Comment} entity.
+ */
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
 	/** Comments of a post, oldest first, with their author fetched in the same query. */

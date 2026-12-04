@@ -10,6 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.openclassrooms.mddapi.model.Post;
 
+/**
+ * Data access to the {@link Post} entity.
+ */
 public interface PostRepository extends JpaRepository<Post, Long> {
 
 	/** Feed query: posts of the given topics, with topic and author fetched in the same query. */

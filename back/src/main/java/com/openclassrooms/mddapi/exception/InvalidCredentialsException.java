@@ -7,6 +7,9 @@ package com.openclassrooms.mddapi.exception;
  */
 public class InvalidCredentialsException extends RuntimeException {
 
+	/**
+	 * Builds the exception with its fixed French message.
+	 */
 	public InvalidCredentialsException() {
 		super("Identifiant ou mot de passe incorrect");
 	}

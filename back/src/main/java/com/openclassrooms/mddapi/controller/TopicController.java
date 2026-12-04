@@ -29,6 +29,9 @@ public class TopicController {
 
 	private final ITopicService topicService;
 
+	/**
+	 * @param topicService business logic, injected by Spring
+	 */
 	public TopicController(ITopicService topicService) {
 		this.topicService = topicService;
 	}

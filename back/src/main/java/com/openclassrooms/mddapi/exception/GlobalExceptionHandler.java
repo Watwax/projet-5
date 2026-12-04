@@ -93,7 +93,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 				log.error("{} {} -> {}", httpRequest.getMethod(), httpRequest.getRequestURI(), statusCode.value(), ex);
 			} else {
 				log.warn("{} {} -> {} {} ({})", httpRequest.getMethod(), httpRequest.getRequestURI(),
-						statusCode.value(), problem.getDetail(), ex.getMessage());
+						statusCode.value(), problem.getDetail(), ex.getClass().getSimpleName());
 			}
 		}
 		return super.handleExceptionInternal(ex, problem, headers, statusCode, request);

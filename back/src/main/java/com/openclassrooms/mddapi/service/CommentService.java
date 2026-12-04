@@ -18,6 +18,9 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Comments of a post: author and date are set by the server.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -33,7 +36,7 @@ public class CommentService implements ICommentService {
 	public CommentDto addComment(Long userId, Long postId, CreateCommentRequest request) {
 		User author = userRepository.findById(userId).orElseThrow(UnknownUserException::new);
 		Post post = postRepository.findById(postId)
-				.orElseThrow(() -> new ResourceNotFoundException(PostService.POST_NOT_FOUND));
+				.orElseThrow(ResourceNotFoundException::post);
 		Comment comment = commentMapper.toEntity(request);
 		comment.setPost(post);
 		comment.setAuthor(author);
