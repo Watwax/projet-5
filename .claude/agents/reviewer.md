@@ -37,7 +37,7 @@ Lis `CLAUDE.md` à la racine ainsi que `.claude/skills/back-feature/SKILL.md` et
 - Écran non responsive : largeurs fixes en px, pas de media query, navigation inutilisable sur mobile.
 - Écart visible avec la maquette Figma (lien dans `CLAUDE.md`), si les outils Figma sont disponibles. Sinon, liste les écrans que l'utilisateur doit comparer lui-même avec la maquette.
 
-**Conformité aux spécifications** (section « Product scope (MVP) » de `CLAUDE.md` ; en cas de doute, relis `docsForContext/specificationsFonctionnelles.pdf` avec `pdftotext -layout`)
+**Conformité aux spécifications** (section « Product scope (MVP) » de `CLAUDE.md` ; en cas de doute, relis `docs/specificationsFonctionnelles.pdf` avec `pdftotext -layout`)
 - Règle du mot de passe absente ou différente côté front ou côté back : au moins 8 caractères, avec un chiffre, une minuscule, une majuscule et un caractère spécial. Les deux côtés doivent appliquer la même regex.
 - Auteur ou date d'un article ou d'un commentaire accepté depuis le client, ou présent dans un formulaire.
 - Connexion qui n'accepte pas à la fois l'email et le nom d'utilisateur, ou qui ne persiste pas entre les sessions (`sessionStorage`, token qui expire trop vite).

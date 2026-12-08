@@ -5,7 +5,7 @@ Revue complète du code réalisée le **4 décembre 2026** (branche `etape7`), a
 ## 1. Périmètre et méthode
 
 - **Code relu** : tout `back/src/main` (configuration, contrôleurs, services, repositories, entités, DTO, mappers, sécurité, erreurs), tout `front/src/app`, `styles.css`, la configuration (`application.properties`, `compose.yaml`, `.env.example`, `package.json`, `jest.config.js`) ; les tests ont été parcourus.
-- **Référentiel** : spécifications fonctionnelles et contraintes techniques du client (`docsForContext/`), conventions du projet (`CLAUDE.md`), guide de sécurité Angular, recommandations OWASP pour l'authentification.
+- **Référentiel** : spécifications fonctionnelles et contraintes techniques du client (`docs/`), conventions du projet (`CLAUDE.md`), guide de sécurité Angular, recommandations OWASP pour l'authentification.
 - **Vérifications outillées** : `./mvnw verify` (215 tests, JaCoCo), `npm run test:coverage` (142 tests), `npm run e2e` (11 tests), `npm run build`, compilation TypeScript stricte. Voir le [rapport de tests](RAPPORT_TESTS.md).
 - **Démarche** : une première lecture a été faite par un agent de revue IA (lecture seule) ; chaque constat a ensuite été **vérifié dans le code** avant d'être retenu, puis classé.
 

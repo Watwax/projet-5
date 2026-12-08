@@ -15,7 +15,7 @@ Le dépôt contient deux applications :
 | [Rapport de tests](./docs/RAPPORT_TESTS.md) | outils, stratégie, résultats et couverture |
 | [Rapport de revue technique](./docs/REVUE_TECHNIQUE.md) | forces, axes d'amélioration, recommandations |
 | [FAQ utilisateur](./docs/FAQ.md) | cas d'usage, erreurs courantes et solutions |
-| [Justification des choix](./docsForContext/JustificationsDesChoix.docx) | choix techniques argumentés (livrable) |
+| [Justification des choix](./docs/JustificationsDesChoix.docx) | choix techniques argumentés (livrable) |
 | Swagger UI (API lancée) | <http://localhost:9000/api/swagger> |
 | JavaDoc du back-end | `cd back && ./mvnw javadoc:javadoc`, puis ouvrir `back/target/reports/apidocs/index.html` |
 
@@ -137,10 +137,47 @@ La couverture minimale de **70 %** est vérifiée par les builds : `./mvnw verif
 ## Organisation du code
 
 ```
-back/src/main/java/com/openclassrooms/mddapi/
-  config/  controller/  dto/  mapper/  service/  repository/  model/  exception/  security/
+back/src/main/
+├── java/com/openclassrooms/mddapi/
+│   ├── MddApiApplication.java
+│   ├── config/          # sécurité, OpenAPI
+│   ├── controller/      # endpoints REST
+│   ├── dto/
+│   │   ├── request/     # corps de requête validés
+│   │   └── response/    # réponses de l'API
+│   ├── exception/       # exceptions métier + gestionnaire ProblemDetail
+│   ├── mapper/          # entités → DTO (écrits à la main)
+│   ├── model/           # entités JPA
+│   ├── repository/      # Spring Data JPA
+│   ├── security/        # filtre et service JWT
+│   └── service/         # interfaces IXxxService + implémentations
+└── resources/
+    ├── application.properties
+    └── data.sql         # thèmes initiaux
+
 front/src/app/
-  core/ (models, services, interceptors, guards)  features/<feature>/  shared/
+├── app.component.ts
+├── app.config.ts
+├── app.routes.ts
+├── core/
+│   ├── guards/          # authGuard, guestGuard
+│   ├── interceptors/    # ajout du token JWT
+│   ├── models/          # interfaces calquées sur les DTO
+│   ├── services/        # services HTTP
+│   ├── utils/           # messages d'erreur de l'API
+│   └── validators/      # règles des mots de passe, noms, e-mails
+├── features/
+│   ├── auth/
+│   │   ├── components/auth-layout/
+│   │   └── pages/       # login/, register/
+│   ├── feed/pages/feed/
+│   ├── home/pages/
+│   ├── posts/pages/     # post-create/, post-detail/
+│   ├── profile/pages/profile/
+│   └── topics/pages/topic-list/
+└── shared/components/
+    ├── back-link/
+    └── main-layout/     # en-tête connecté, menu burger
 ```
 
 ## Difficultés rencontrées

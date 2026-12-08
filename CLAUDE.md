@@ -83,9 +83,9 @@ New code follows these; existing code is migrated when touched:
 - **Back tests**: JUnit 5 + Mockito for services and mappers, `@WebMvcTest` + MockMvc for controllers, `@SpringBootTest` integration tests on **H2 in MySQL mode** (test scope, no MySQL needed), coverage with **JaCoCo**.
 - **Front**: standalone components (default: never write `standalone: true`), signals + new control flow (`@if`/`@for`), functional interceptors/guards, relative `/api/...` URLs through the dev proxy. No UI library — hand-written styles, shared design tokens as CSS custom properties on `:root` in `src/styles.css`. Tests with Jest (`jest.fn()` mocks) + Cypress E2E for sensitive flows.
 
-## Product scope (MVP) — source: `docsForContext/`
+## Product scope (MVP) — source: `docs/`
 
-`docsForContext/` holds the client's specs (ORION): `specificationsFonctionnelles.pdf`, `contraintesTechniques.pdf`, `transcriptionVideoPresentationProduit.pdf` and the deliverable template `JustificationsDesChoix.docx`. Re-read them (`pdftotext -layout <file> -`) when a requirement is unclear.
+`docs/` holds, next to the project docs, the client's specs (ORION): `specificationsFonctionnelles.pdf`, `contraintesTechniques.pdf`, `transcriptionVideoPresentationProduit.pdf` and the deliverable template `JustificationsDesChoix.docx`. Re-read them (`pdftotext -layout <file> -`) when a requirement is unclear.
 
 **Imposed constraints**: separate front/back communicating through a secured API; SOLID; Spring Core IoC/DI, and always prefer a Spring module (Spring Data JPA, Spring Security, validation…) over a third-party lib; Angular best practices incl. the Angular security guide (no `bypassSecurityTrust*`, no `[innerHTML]` with user content); one Git repo for everything.
 

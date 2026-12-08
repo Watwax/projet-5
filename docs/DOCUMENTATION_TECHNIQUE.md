@@ -1,6 +1,6 @@
 # Documentation technique — MDD
 
-Ce document décrit le fonctionnement interne de MDD. L'installation et le lancement sont dans le [README](../README.md) ; la justification des choix techniques est dans [`docsForContext/JustificationsDesChoix.docx`](../docsForContext/JustificationsDesChoix.docx).
+Ce document décrit le fonctionnement interne de MDD. L'installation et le lancement sont dans le [README](../README.md) ; la justification des choix techniques est dans [`docs/JustificationsDesChoix.docx`](./JustificationsDesChoix.docx).
 
 **Sommaire** : [1. Vue d'ensemble](#1-vue-densemble) · [2. Back-end](#2-back-end) · [3. Modèle de données](#3-modèle-de-données) · [4. Sécurité](#4-sécurité) · [5. Gestion des erreurs](#5-gestion-des-erreurs) · [6. Front-end](#6-front-end) · [7. Configuration](#7-configuration) · [8. Conventions](#8-conventions-de-code) · [9. Git](#9-workflow-git)
 
